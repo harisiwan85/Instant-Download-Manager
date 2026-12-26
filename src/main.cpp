@@ -1559,18 +1559,26 @@ int WINAPI wWinMain(HINSTANCE hInst, HINSTANCE, PWSTR lpCmdLine, int nCmdShow) {
     Store::load_settings(pre);
     i18n::set_language(pre.language);
     g_dpi_scale = get_dpi_scale(nullptr);
-    int cw = pre.win_w > 400 ? pre.win_w : 1040;
-    int ch = pre.win_h > 300 ? pre.win_h : 660;
-    int wx = pre.win_x, wy = pre.win_y;
-    if (wx < 0 || wy < 0) {
-        wx = (GetSystemMetrics(SM_CXSCREEN) - cw) / 2;
-        wy = (GetSystemMetrics(SM_CYSCREEN) - ch) / 2;
-    }
     DWORD style = WS_OVERLAPPEDWINDOW | WS_CLIPCHILDREN;
     DWORD exstyle = WS_EX_APPWINDOW | WS_EX_ACCEPTFILES;
-    RECT rc{0, 0, cw, ch};
-    AdjustWindowRectEx(&rc, style, FALSE, exstyle);
-    int ww = rc.right - rc.left, wh = rc.bottom - rc.top;
+    int ww, wh;
+    if (pre.win_w > 400 && pre.win_h > 300) {
+        ww = pre.win_w;
+        wh = pre.win_h;
+    } else {
+        RECT rc{0, 0, 1040, 660};
+        AdjustWindowRectEx(&rc, style, FALSE, exstyle);
+        ww = rc.right - rc.left;
+        wh = rc.bottom - rc.top;
+    }
+    int vx = GetSystemMetrics(SM_XVIRTUALSCREEN), vy = GetSystemMetrics(SM_YVIRTUALSCREEN);
+    int vw = GetSystemMetrics(SM_CXVIRTUALSCREEN), vh = GetSystemMetrics(SM_CYVIRTUALSCREEN);
+    int wx = pre.win_x, wy = pre.win_y;
+    bool on_screen = wx >= vx && wy >= vy && wx + 120 <= vx + vw && wy + 60 <= vy + vh;
+    if (wx < 0 || wy < 0 || !on_screen) {
+        wx = vx + (vw - ww) / 2;
+        wy = vy + (vh - wh) / 2;
+    }
     g_main_win = gdi::CreateGdiWindow(hInst, kWndClass, L"Instant Download Manager", style, exstyle, nullptr, wx, wy, ww, wh, WndProc);
     if (!g_main_win) return 1;
     HWND hwnd = gdi::Hwnd(g_main_win);

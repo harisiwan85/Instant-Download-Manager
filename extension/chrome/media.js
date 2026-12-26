@@ -78,17 +78,27 @@
     const root = host.attachShadow ? host.attachShadow({ mode: 'open' }) : host;
     const style = document.createElement('style');
     style.textContent = `
-      .btn { display:flex; align-items:center; gap:6px; padding:6px 10px; border-radius:6px;
-             background:rgba(24,28,36,0.92); color:#fff; font:600 12px "Segoe UI", system-ui, sans-serif;
-             cursor:pointer; user-select:none; box-shadow:0 2px 8px rgba(0,0,0,0.35); border:1px solid rgba(255,255,255,0.18); }
-      .btn:hover { background:#0b57d0; }
-      .ic { width:14px; height:14px; display:inline-block; }
+      .btn { display:flex; align-items:center; gap:7px; padding:6px 12px 6px 7px; border-radius:8px;
+             background:linear-gradient(135deg, #0b84ff 0%, #23a8ff 42%, #ffd21f 100%); color:#0b2545;
+             font:700 12px "Segoe UI", system-ui, sans-serif; letter-spacing:0.1px;
+             cursor:pointer; user-select:none; box-shadow:0 3px 12px rgba(0,0,0,0.4), 0 0 0 1px rgba(255,255,255,0.55) inset;
+             border:1px solid rgba(255,255,255,0.75); text-shadow:0 1px 0 rgba(255,255,255,0.35); }
+      .btn:hover { background:linear-gradient(135deg, #1a94ff 0%, #3cb8ff 42%, #ffe14d 100%); box-shadow:0 4px 16px rgba(0,0,0,0.45), 0 0 0 1px rgba(255,255,255,0.7) inset; }
+      .btn:active { transform:translateY(1px); }
+      .ic { width:20px; height:20px; display:block; border-radius:5px; flex:0 0 auto; box-shadow:0 1px 3px rgba(0,0,0,0.3); }
     `;
     root.appendChild(style);
     const btn = document.createElement('div');
     btn.className = 'btn';
-    btn.innerHTML = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M5 21h14"/></svg><span></span>';
-    const label = btn.querySelector('span');
+    let iconUrl = '';
+    try { iconUrl = chrome.runtime.getURL('icons/icon32.png'); } catch (err) {}
+    const img = document.createElement('img');
+    img.className = 'ic';
+    img.alt = '';
+    img.src = iconUrl;
+    const label = document.createElement('span');
+    btn.appendChild(img);
+    btn.appendChild(label);
     root.appendChild(btn);
     (document.documentElement || document.body).appendChild(host);
     const e = { host, btn, label, url: '', visible: false, timer: 0 };

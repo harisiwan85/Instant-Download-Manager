@@ -41,6 +41,14 @@
     const fromUrl = ytVideoId();
     if (fromUrl) return fromUrl;
     try {
+      const card = el.closest && el.closest('ytd-rich-item-renderer, ytd-video-renderer, ytd-grid-video-renderer, ytd-compact-video-renderer, ytd-reel-item-renderer, ytd-playlist-video-renderer, ytd-watch-next-secondary-results-renderer');
+      if (card) {
+        const a = card.querySelector('a[href*="watch?v="], a[href*="/shorts/"]');
+        if (a) {
+          const id = idFromHref(a.href);
+          if (id) return id;
+        }
+      }
       let n = el;
       for (let i = 0; i < 12 && n && n.querySelectorAll; i++, n = n.parentElement) {
         if (n.querySelectorAll('video').length > 1) break;
@@ -217,25 +225,37 @@
     btn.addEventListener('click', (ev) => {
       ev.preventDefault();
       ev.stopPropagation();
+      const reset = () => { if (e.visible) label.textContent = el.tagName === 'AUDIO' ? 'Download audio' : 'Download video'; };
       const send = (url, filename) => {
-        if (!url) return;
-        let ok = true;
+        if (!url) { label.textContent = 'No video found'; setTimeout(reset, 1500); return; }
         try {
-          chrome.runtime.sendMessage({ action: 'download', url, filename: filename || '', referrer: location.href }, () => {
+          chrome.runtime.sendMessage({ action: 'download', url, filename: filename || '', referrer: location.href }, (resp) => {
             if (chrome.runtime.lastError) label.textContent = 'Refresh page';
+            else if (!resp || !resp.ok) label.textContent = 'Failed';
+            else label.textContent = 'Sent';
+            setTimeout(reset, 1500);
           });
         } catch (err) {
-          ok = false;
           label.textContent = 'Refresh page';
+          setTimeout(reset, 1500);
         }
-        if (!ok) return;
-        label.textContent = 'Sent';
-        setTimeout(() => { if (e.visible) label.textContent = el.tagName === 'AUDIO' ? 'Download audio' : 'Download video'; }, 1200);
+      };
+      const fallback = () => {
+        try {
+          chrome.runtime.sendMessage({ action: 'getMedia' }, (resp) => {
+            if (resp && resp.ok && resp.url) send(resp.url, resp.filename || '');
+            else send('', '');
+          });
+        } catch (err) { send('', ''); }
       };
       const url = e.url || mediaUrl(el);
       if (url) { send(url, e.filename); return; }
       const vid = findVideoId(el);
-      if (vid) resolveYouTube(vid).then((yt) => { if (yt) send(yt.url, yt.filename); });
+      if (vid) {
+        resolveYouTube(vid).then((yt) => { if (yt) send(yt.url, yt.filename); else fallback(); });
+        return;
+      }
+      fallback();
     });
     btn.addEventListener('mouseenter', () => { clearTimeout(e.timer); });
     btn.addEventListener('mouseleave', () => {

@@ -152,6 +152,10 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     })();
     return true;
   }
+  if (msg && msg.action === 'diag') {
+    sendNative({ action: 'diag', data: JSON.stringify(msg.data || {}) }).then(sendResponse);
+    return true;
+  }
   if (msg && msg.action === 'getMedia') {
     (async () => {
       const tabId = sender && sender.tab ? sender.tab.id : -1;

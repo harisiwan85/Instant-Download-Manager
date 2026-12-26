@@ -246,6 +246,18 @@ int wmain(int argc, wchar_t** argv) {
             write_msg(ok ? "{\"ok\":true}" : "{\"ok\":false,\"error\":\"app not found\"}");
             continue;
         }
+        if (action == "diag") {
+            std::string data;
+            json_string(msg, "data", data);
+            std::wstring dir = app_data_dir() + L"\\nmhost";
+            CreateDirectoryW(app_data_dir().c_str(), nullptr);
+            CreateDirectoryW(dir.c_str(), nullptr);
+            std::wstring path = dir + L"\\diag.log";
+            FILE* f = _wfopen(path.c_str(), L"ab");
+            if (f) { fwrite(data.data(), 1, data.size(), f); fputc('\n', f); fclose(f); }
+            write_msg("{\"ok\":true}");
+            continue;
+        }
         if (action == "rules") {
             write_msg("{\"ok\":true,\"types\":\"\"}");
             continue;

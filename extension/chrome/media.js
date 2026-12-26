@@ -100,7 +100,8 @@
 
   function diag(info) {
     try {
-      chrome.storage.local.set({ ytDiag: Object.assign({ ts: Date.now(), version: chrome.runtime.getManifest().version, page: location.href.slice(0, 120) }, info) });
+      const data = Object.assign({ ts: new Date().toISOString(), version: chrome.runtime.getManifest().version, page: location.href.slice(0, 120) }, info);
+      chrome.runtime.sendMessage({ action: 'diag', data }, () => { void chrome.runtime.lastError; });
     } catch (e) {}
   }
 

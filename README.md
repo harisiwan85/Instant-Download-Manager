@@ -1,6 +1,10 @@
-# Instant Download Manager
+<p align="center">
+  <img src="assets/app-256.png" width="128" height="128" alt="Instant Download Manager icon">
+</p>
 
-**A fast, native download manager for Windows** — multi-connection HTTP/HTTPS downloads, a built-in BitTorrent engine, browser integration, and a modern Win32 interface with light and dark themes.
+<h1 align="center">Instant Download Manager</h1>
+
+<p align="center"><strong>A fast, native download manager for Windows</strong> — multi-connection HTTP/HTTPS downloads, a built-in BitTorrent engine, browser integration, and a modern Win32 interface with light and dark themes.</p>
 
 ![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-0078D6?logo=windows&logoColor=white)
 ![Language](https://img.shields.io/badge/language-C%2B%2B17-00599C?logo=cplusplus&logoColor=white)
@@ -20,9 +24,17 @@
 | --- | --- |
 | ![Add URL dialog](docs/screenshots/03_add_url.png) | ![Options dialog](docs/screenshots/04_options_general.png) |
 
-| Scheduler | File types |
+| File Properties | Find file |
 | --- | --- |
-| ![Scheduler dialog](docs/screenshots/07_scheduler.png) | ![File types options](docs/screenshots/06_options_filetypes.png) |
+| ![File Properties dialog](docs/screenshots/05_file_properties.png) | ![Find file dialog](docs/screenshots/06_find.png) |
+
+| Scheduler | Sites Logins |
+| --- | --- |
+| ![Scheduler dialog](docs/screenshots/07_scheduler.png) | ![Sites Logins options](docs/screenshots/08_options_logins.png) |
+
+**Compact toolbar (View → Toolbar → Small Buttons)**
+
+![Small toolbar](docs/screenshots/09_toolbar_small.png)
 
 ---
 

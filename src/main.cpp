@@ -29,6 +29,15 @@ static bool g_tray_shown = false;
 static HICON g_tray_icon = nullptr;
 static bool g_start_minimized = false;
 static App* g_the_app = nullptr;
+static bool g_rendering_frame = false;
+static void render_main_frame() {
+    if (!g_main_win || !g_the_app || g_rendering_frame) return;
+    g_rendering_frame = true;
+    gdi::BeginWindowFrame(g_main_win);
+    g_the_app->frame();
+    gdi::EndWindowFrame(g_main_win);
+    g_rendering_frame = false;
+}
 
 static LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
 static LRESULT CALLBACK ChildWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
@@ -1574,6 +1583,7 @@ int WINAPI wWinMain(HINSTANCE hInst, HINSTANCE, PWSTR lpCmdLine, int nCmdShow) {
 
     App app;
     g_the_app = &app;
+    gdi::SetFrameCallback(render_main_frame);
     app.hwnd = hwnd;
     app.init(hwnd);
     g_dpi_scale = get_dpi_scale(hwnd);
@@ -1673,9 +1683,7 @@ int WINAPI wWinMain(HINSTANCE hInst, HINSTANCE, PWSTR lpCmdLine, int nCmdShow) {
             g_uitest.pump_key(gdi::Input());
             if (g_uitest.mouse_valid) gdi::Input().AddMousePosEvent(g_uitest.mouse_x, g_uitest.mouse_y);
         }
-        gdi::BeginWindowFrame(g_main_win);
-        app.frame();
-        gdi::EndWindowFrame(g_main_win);
+        render_main_frame();
         native_ui::render_child_windows(app);
         if (g_uitest.active) g_uitest.tick(app);
         if (g_closetest.active) g_closetest.tick(app, hwnd);

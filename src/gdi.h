@@ -350,6 +350,7 @@ GdiWindow* WindowFromHwnd(HWND hwnd);
 bool HandleMessage(GdiWindow* w, HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
 void BeginWindowFrame(GdiWindow* w);
 void EndWindowFrame(GdiWindow* w);
+void SetFrameCallback(void (*fn)());
 bool CaptureWindow(GdiWindow* w, const std::string& path);
 void SetRenderCallback(GdiWindow* w, std::function<void()> cb);
 void SetCloseCallback(GdiWindow* w, std::function<void()> cb);

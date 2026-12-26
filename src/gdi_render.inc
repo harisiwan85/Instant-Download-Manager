@@ -246,6 +246,18 @@ void Resize(GdiWindow* w, int cw, int ch) {
     w->ctx->io.DisplaySize = GdiPoint((float)cw, (float)ch);
 }
 
+static void (*g_frame_cb)() = nullptr;
+static bool g_in_frame_cb = false;
+
+void SetFrameCallback(void (*fn)()) { g_frame_cb = fn; }
+
+static void render_now() {
+    if (!g_frame_cb || g_in_frame_cb) return;
+    g_in_frame_cb = true;
+    g_frame_cb();
+    g_in_frame_cb = false;
+}
+
 bool HandleMessage(GdiWindow* w, HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
     if (!w || !w->ctx) return false;
     Ctx* c = w->ctx;
@@ -323,6 +335,7 @@ bool HandleMessage(GdiWindow* w, HWND hwnd, UINT msg, WPARAM wParam, LPARAM lPar
             PAINTSTRUCT ps;
             BeginPaint(hwnd, &ps);
             EndPaint(hwnd, &ps);
+            render_now();
             return true;
         }
         case WM_ERASEBKGND: {
@@ -354,6 +367,7 @@ bool HandleMessage(GdiWindow* w, HWND hwnd, UINT msg, WPARAM wParam, LPARAM lPar
                         ReleaseDC(hwnd, dc);
                     }
                 }
+                render_now();
             }
             return true;
         }

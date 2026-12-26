@@ -15,6 +15,80 @@
   try { chrome.storage.onChanged.addListener(loadSettings); } catch (e) {}
 
   const entries = new Map();
+  const ytCache = new Map();
+
+  function ytVideoId() {
+    try {
+      const u = new URL(location.href);
+      const h = u.hostname.replace(/^(www|m|music)\./, '');
+      if (h === 'youtu.be') return u.pathname.split('/')[1] || '';
+      if (h === 'youtube.com' || h === 'youtube-nocookie.com') {
+        if (u.pathname === '/watch') return u.searchParams.get('v') || '';
+        const m = u.pathname.match(/^\/(shorts|embed|live|v)\/([A-Za-z0-9_-]{6,})/);
+        if (m) return m[2];
+      }
+    } catch (e) {}
+    return '';
+  }
+
+  function ytFileName(title, mime) {
+    const name = (title || 'video').replace(/[\\/:*?"<>|\r\n\t]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120) || 'video';
+    const ext = /webm/i.test(mime || '') ? '.webm' : (/3gpp/i.test(mime || '') ? '.3gp' : '.mp4');
+    return name + ext;
+  }
+
+  async function resolveYouTube() {
+    const vid = ytVideoId();
+    if (!vid) return null;
+    const c = ytCache.get(vid);
+    if (c && c.exp > Date.now()) return c;
+    try {
+      const r = await fetch('https://www.youtube.com/youtubei/v1/player?prettyPrint=false', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-YouTube-Client-Name': '28',
+          'X-YouTube-Client-Version': '1.60.19',
+        },
+        body: JSON.stringify({
+          context: {
+            client: {
+              clientName: 'ANDROID_VR', clientVersion: '1.60.19', androidSdkVersion: 32,
+              osName: 'Android', osVersion: '12L', deviceMake: 'Oculus', deviceModel: 'Quest 3',
+              hl: 'en', gl: 'US',
+            },
+          },
+          videoId: vid, contentCheckOk: true, racyCheckOk: true,
+        }),
+      });
+      if (!r.ok) return null;
+      const d = await r.json();
+      const fmts = (d && d.streamingData && d.streamingData.formats) || [];
+      let best = null;
+      for (const f of fmts) {
+        if (!f || !f.url) continue;
+        const h = f.height || 0, br = f.bitrate || 0;
+        if (!best || h > (best.height || 0) || (h === (best.height || 0) && br > (best.bitrate || 0))) best = f;
+      }
+      if (!best) return null;
+      const title = (d.videoDetails && d.videoDetails.title) || vid;
+      const out = { url: best.url, filename: ytFileName(title, best.mimeType), exp: Date.now() + 20 * 60 * 1000 };
+      ytCache.set(vid, out);
+      return out;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  try {
+    chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+      if (msg && msg.action === 'resolveYoutube') {
+        resolveYouTube().then((yt) => sendResponse(yt ? { ok: true, url: yt.url, filename: yt.filename } : { ok: false }));
+        return true;
+      }
+      return false;
+    });
+  } catch (e) {}
 
   function mediaUrl(el) {
     let u = el.currentSrc || el.src || '';
@@ -56,12 +130,26 @@
   function show(el, e) {
     if (!enabled || !panelOn) return;
     const url = mediaUrl(el);
-    if (url) { e.url = url; showPanel(el, e); return; }
+    if (ytVideoId()) {
+      resolveYouTube().then((yt) => {
+        if (!yt) {
+          if (url) { e.url = url; e.filename = ''; showPanel(el, e); }
+          return;
+        }
+        if (!el.matches(':hover') && !e.btn.matches(':hover')) return;
+        e.url = yt.url;
+        e.filename = yt.filename;
+        showPanel(el, e);
+      });
+      return;
+    }
+    if (url) { e.url = url; e.filename = ''; showPanel(el, e); return; }
     try {
       chrome.runtime.sendMessage({ action: 'getMedia' }, (resp) => {
         if (!resp || !resp.ok || !resp.url) return;
         if (!el.matches(':hover') && !e.btn.matches(':hover')) return;
         e.url = resp.url;
+        e.filename = resp.filename || '';
         showPanel(el, e);
       });
     } catch (err) {}
@@ -101,14 +189,14 @@
     btn.appendChild(label);
     root.appendChild(btn);
     (document.documentElement || document.body).appendChild(host);
-    const e = { host, btn, label, url: '', visible: false, timer: 0 };
+    const e = { host, btn, label, url: '', filename: '', visible: false, timer: 0 };
     btn.addEventListener('click', (ev) => {
       ev.preventDefault();
       ev.stopPropagation();
-      const url = mediaUrl(el) || e.url;
+      const url = e.url || mediaUrl(el);
       if (!url) return;
       try {
-        chrome.runtime.sendMessage({ action: 'download', url, referrer: location.href }, () => {});
+        chrome.runtime.sendMessage({ action: 'download', url, filename: e.filename || '', referrer: location.href }, () => {});
       } catch (err) {}
       label.textContent = 'Sent';
       setTimeout(() => { if (e.visible) label.textContent = el.tagName === 'AUDIO' ? 'Download audio' : 'Download video'; }, 1200);

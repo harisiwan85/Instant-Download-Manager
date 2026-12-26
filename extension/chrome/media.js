@@ -252,7 +252,11 @@
       if (url) { send(url, e.filename); return; }
       const vid = findVideoId(el);
       if (vid) {
-        resolveYouTube(vid).then((yt) => { if (yt) send(yt.url, yt.filename); else fallback(); });
+        resolveYouTube(vid).then((yt) => {
+          if (yt) { send(yt.url, yt.filename); return; }
+          label.textContent = 'Failed';
+          setTimeout(reset, 1500);
+        });
         return;
       }
       fallback();

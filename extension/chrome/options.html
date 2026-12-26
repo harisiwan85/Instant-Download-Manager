@@ -1,0 +1,32 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Instant Download Manager Integration - Options</title>
+<style>
+  body { font: 14px "Segoe UI", sans-serif; margin: 24px; max-width: 560px; color: #1b1b1b; }
+  h1 { font-size: 18px; }
+  label { display: block; margin: 14px 0 4px; }
+  input[type=text], select { width: 100%; padding: 6px; box-sizing: border-box; }
+  .row { display: flex; align-items: center; gap: 8px; margin: 12px 0; }
+  .muted { color: #666; font-size: 12px; margin-top: 4px; }
+  button { padding: 6px 14px; cursor: pointer; }
+</style>
+</head>
+<body>
+  <h1>Instant Download Manager Integration</h1>
+  <div class="row"><input type="checkbox" id="enabled"><label for="enabled" style="margin:0">Capture downloads from the browser</label></div>
+  <label for="bypass">Key to hold while clicking a link to let the browser download it</label>
+  <select id="bypass">
+    <option value="Alt">Alt</option>
+    <option value="Ctrl">Ctrl</option>
+    <option value="Shift">Shift</option>
+    <option value="Delete">Delete</option>
+  </select>
+  <label for="excluded">File types the browser keeps (space separated, for example: exe msi pdf)</label>
+  <input type="text" id="excluded" placeholder="exe msi">
+  <div class="row"><button id="save">Save</button><span id="saved" class="muted"></span></div>
+  <div class="row"><button id="test">Test connection</button><span id="testResult" class="muted"></span></div>
+  <script src="options.js"></script>
+</body>
+</html>

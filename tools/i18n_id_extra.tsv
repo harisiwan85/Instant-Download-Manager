@@ -1,0 +1,311 @@
+# Manual Indonesian translations for Instant Download Manager UI strings
+# Format: English<TAB>Indonesian
+  (resume supported)	 (mendukung lanjut)
+  (single connection)	 (satu koneksi)
+%d of %d selected	%d dari %d dipilih
+A fast, lightweight download manager for Windows with multi-connection downloads, queues, a scheduler, a link grabber and batch downloads.	Pengelola unduhan yang cepat dan ringan untuk Windows dengan unduhan multi-koneksi, antrean, penjadwal, link grabber, dan unduhan batch.
+About Instant Download Manager	Tentang Instant Download Manager
+Active time	Waktu aktif
+Add / Update	Tambah / Perbarui
+Add category...	Tambah kategori...
+Add magnet link...	Tambah tautan magnet...
+Addresses (one per line)	Alamat (satu per baris)
+Addresses copied to the clipboard	Alamat disalin ke papan klip
+Application icon and interface design are original to Instant Download Manager.	Ikon aplikasi dan desain antarmuka adalah milik Instant Download Manager.
+Applies to all downloads together.	Berlaku untuk semua unduhan sekaligus.
+Apply	Terapkan
+Apply to all downloads	Terapkan ke semua unduhan
+Automatic archive extraction is not available in this build.	Ekstraksi arsip otomatis tidak tersedia di versi ini.
+Bahasa Indonesia (coming soon)	Bahasa Indonesia (segera hadir)
+Built with C++ and GDI+, compiled with Zig 0.13.0.	Dibuat dengan C++ dan GDI+, dikompilasi dengan Zig 0.13.0.
+Choose a .torrent file or paste a magnet link to see its details.	Pilih file .torrent atau tempel tautan magnet untuk melihat detailnya.
+Choose the interface language	Pilih bahasa antarmuka
+Completed	Selesai
+Connecting to the server...	Menyambungkan ke server...
+Copy URL	Salin URL
+Copy file path	Salin jalur file
+Could not read the torrent file	Tidak dapat membaca file torrent
+Current transfer rate	Laju transfer saat ini
+Customize URL List	Sesuaikan Daftar URL
+Customize URL List...	Sesuaikan Daftar URL...
+Dark Mode support (follow Windows)	Dukungan Mode Gelap (ikuti Windows)
+Dates are shown as YYYY-MM-DD HH:MM. Sizes use 1 KB = 1024 bytes.	Tanggal ditampilkan sebagai YYYY-MM-DD HH:MM. Ukuran menggunakan 1 KB = 1024 byte.
+Default download folder	Folder unduhan bawaan
+Default max. connections number	Jumlah koneksi maks. bawaan
+Default number of connections per download	Jumlah koneksi bawaan per unduhan
+Delete All Completed	Hapus Semua yang Selesai
+Details	Detail
+Download limit reached: the main queue was stopped	Batas unduhan tercapai: antrean utama dihentikan
+Download list backup saved	Cadangan daftar unduhan disimpan
+Download list backup...	Cadangan daftar unduhan...
+Download no more than	Unduh tidak lebih dari
+Download properties	Properti unduhan
+Download video from a page...	Unduh video dari halaman...
+Downloaded archives are saved to the Compressed folder and can be opened with any archive tool.	Arsip yang diunduh disimpan ke folder Compressed dan dapat dibuka dengan alat arsip apa pun.
+Downloading now	Mengunduh sekarang
+Downloads can still be added from the command line, drag and drop, or the clipboard.	Unduhan masih dapat ditambahkan dari baris perintah, seret dan lepas, atau papan klip.
+Downloads in the list	Unduhan dalam daftar
+Enable scheduler	Aktifkan penjadwal
+Enable sounds	Aktifkan suara
+English	Inggris
+Example: https://example.com/files/photo[*].jpg	Contoh: https://example.com/files/photo[*].jpg
+Exit Instant Download Manager when done	Keluar dari Instant Download Manager setelah selesai
+Files completed (all time)	File selesai (sepanjang waktu)
+Files with these extensions are saved to their category's folder.	File dengan ekstensi ini disimpan ke folder kategorinya.
+Files: %d	File: %d
+First: %s	Pertama: %s
+Folder for each category (empty: the category's name under the default folder)	Folder untuk setiap kategori (kosong: nama kategori di bawah folder bawaan)
+From IDM export file...	Dari file ekspor IDM...
+From clipboard	Dari papan klip
+From text file...	Dari file teks...
+Help contents	Isi bantuan
+Host	Host
+Instant Download Manager	Instant Download Manager
+Instant Download Manager Configuration	Konfigurasi Instant Download Manager
+Instant Download Manager is an independent program and is not affiliated with, or endorsed by, Internet Download Manager or its maker.	Instant Download Manager adalah program independen dan tidak berafiliasi dengan, atau didukung oleh, Internet Download Manager atau pembuatnya.
+Interface language	Bahasa antarmuka
+Language...	Bahasa...
+Last:  %s	Terakhir:  %s
+Launch Instant Download Manager on startup	Jalankan Instant Download Manager saat startup
+Layout and feature icons follow Mister Download Manager (GPL-3.0): Lucide icons (ISC licence) and the Luna icon set.	Tata letak dan ikon fitur mengikuti Mister Download Manager (GPL-3.0): ikon Lucide (lisensi ISC) dan set ikon Luna.
+Limit (KBytes/sec)	Batas (KB/detik)
+Link copied to clipboard	Tautan disalin ke papan klip
+Link grabber...	Link grabber...
+Logins are used automatically for downloads from the matching host.	Login digunakan secara otomatis untuk unduhan dari host yang cocok.
+MBytes every	MByte setiap
+Magnet links need peer-to-peer torrent support, which is not available in this build.	Tautan magnet memerlukan dukungan torrent peer-to-peer, yang tidak tersedia di versi ini.
+Maximum number of simultaneous downloads	Jumlah maksimum unduhan bersamaan
+More languages will be added in a future update.	Lebih banyak bahasa akan ditambahkan di pembaruan mendatang.
+New queue...	Antrean baru...
+No active downloads	Tidak ada unduhan aktif
+No links yet. Enter a page address and press Fetch.	Belum ada tautan. Masukkan alamat halaman dan tekan Ambil.
+Not a valid backup file	Bukan file cadangan yang valid
+Number of retries for each file if downloading failed	Jumlah percobaan ulang untuk setiap file jika unduhan gagal
+Only HTTP/HTTPS downloads are supported. Use Add URL for direct links.	Hanya unduhan HTTP/HTTPS yang didukung. Gunakan Tambah URL untuk tautan langsung.
+Open file	Buka file
+Open torrent file...	Buka file torrent...
+Package name	Nama paket
+Pause All	Jeda Semua
+Peer-to-peer torrent transfer is not available in this build.	Transfer torrent peer-to-peer tidak tersedia di versi ini.
+Queue name	Nama antrean
+Queue processing started / stopped	Pemrosesan antrean dimulai / dihentikan
+RSS feeds...	Feed RSS...
+Remote control (pairing a phone over the local network) is not available in this build.	Kontrol jarak jauh (memasangkan ponsel melalui jaringan lokal) tidak tersedia di versi ini.
+Reset folders to defaults	Atur ulang folder ke bawaan
+Reset to defaults	Atur ulang ke bawaan
+Resume support	Dukungan lanjutkan
+Retries when a download fails	Percobaan ulang saat unduhan gagal
+Scheduler started the main download queue	Penjadwal memulai antrean unduhan utama
+Scheduler stopped the main download queue	Penjadwal menghentikan antrean unduhan utama
+Separate extensions with spaces, for example: pdf doc docx	Pisahkan ekstensi dengan spasi, misalnya: pdf doc docx
+Show drop target	Tampilkan target seret
+Show main window	Tampilkan jendela utama
+Show the categories pane	Tampilkan panel kategori
+Show the preview pane	Tampilkan panel pratinjau
+Show toolbar	Tampilkan bilah alat
+Size: %s	Ukuran: %s
+Speed limit (KBytes/sec)	Batas kecepatan (KB/detik)
+Start download on Instant Download Manager startup	Mulai unduhan saat Instant Download Manager dijalankan
+Start queue	Mulai antrean
+Start the main queue automatically when the program starts	Mulai antrean utama secara otomatis saat program dijalankan
+Statistics are kept on this computer only.	Statistik hanya disimpan di komputer ini.
+Statistics...	Statistik...
+Stop queue	Hentikan antrean
+Tasks	Tugas
+Test sound	Tes suara
+The proxy is used for new connections. SOCKS support depends on Windows' WinHTTP.	Proksi digunakan untuk koneksi baru. Dukungan SOCKS bergantung pada WinHTTP Windows.
+The scheduler checks the time every second while the program runs.	Penjadwal memeriksa waktu setiap detik selama program berjalan.
+The speed limiter applies to all downloads together.	Pembatas kecepatan berlaku untuk semua unduhan sekaligus.
+The torrent file is not valid	File torrent tidak valid
+To IDM export file...	Ke file ekspor IDM...
+To clipboard	Ke papan klip
+To text file...	Ke file teks...
+Total downloaded (all time)	Total diunduh (sepanjang waktu)
+Total size in the list	Total ukuran dalam daftar
+Tracker: %s	Pelacak: %s
+Tray icon	Ikon baki
+Turn off mini mode	Matikan mode mini
+Turn on speed limiter	Aktifkan pembatas kecepatan
+URL template	Templat URL
+Unfinished download...	Unduhan belum selesai...
+Use * where the number goes. Example: https://example.com/file[*].zip	Gunakan * di posisi angka. Contoh: https://example.com/file[*].zip
+When the limit is reached, the main queue stops until the next period.	Saat batas tercapai, antrean utama berhenti hingga periode berikutnya.
+When this download completes:	Saat unduhan ini selesai:
+Reading the page...	Membaca halaman...
+Show the icon in the notification area	Tampilkan ikon di area notifikasi
+# Torrent UI strings
+Torrent	Torrent
+Look up	Cari
+Torrent files	File torrent
+Open torrent file	Buka file torrent
+Getting the file list from peers...  {n} s	Mengambil daftar file dari peer...  {n} dtk
+Reading the torrent...	Membaca torrent...
+Selected: {files}, {size}	Terpilih: {files}, {size}
+Files go to: {folder}	File disimpan ke: {folder}
+Create a folder for this torrent	Buat folder untuk torrent ini
+Download in order	Unduh berurutan
+Select all	Pilih semua
+Select none	Pilih tidak ada
+Excluded names...	Nama yang dikecualikan...
+Excluded file names	Nama file yang dikecualikan
+Files named like these start unticked (*.lnk, *.exe), one a line:	File dengan nama seperti ini mulai tidak dicentang (*.lnk, *.exe), satu per baris:
+For every torrent added from now on; RSS rules leave these files out.	Untuk setiap torrent yang ditambahkan mulai sekarang; aturan RSS mengecualikan file ini.
+Priority	Prioritas
+Normal	Normal
+High	Tinggi
+Maximum	Maksimum
+Skip	Lewati
+Search:	Pencarian:
+Name, *.srt or /regex/	Nama, *.srt atau /regex/
+Save to	Simpan ke
+Files	File
+Peers	Peer
+Trackers	Pelacak
+Pieces	Bagian
+General	Umum
+Seeding	Membagikan
+Seeds	Seed
+Share ratio	Rasio berbagi
+Upload speed	Kecepatan unggah
+Uploaded	Diunggah
+Downloaded	Diunduh
+Peers connected	Peer terhubung
+Looking for peers...	Mencari peer...
+No trackers	Tidak ada pelacak
+DHT off	DHT nonaktif
+Local network: {peers}	Jaringan lokal: {peers}
+This torrent is already in the download list	Torrent ini sudah ada dalam daftar unduhan
+Enter a magnet link or choose a .torrent file	Masukkan tautan magnet atau pilih file .torrent
+Download in order	Unduh berurutan
+Torrent settings	Pengaturan torrent
+Listen port	Port mendengarkan
+Enable DHT	Aktifkan DHT
+Enable local peer discovery	Aktifkan penemuan peer lokal
+Seed after download completes	Bagikan setelah unduhan selesai
+Share ratio limit	Batas rasio berbagi
+Seeding time limit (minutes)	Batas waktu berbagi (menit)
+Upload limit (KBytes/sec)	Batas unggah (KB/detik)
+Maximum peers per torrent	Peer maksimum per torrent
+Excluded file names	Nama file yang dikecualikan
+Checking files...	Memeriksa file...
+Seeding	Membagikan
+Stopped	Dihentikan
+Torrent error	Galat torrent
+ address(es) imported	 alamat diimpor
+ address(es) imported from the clipboard	 alamat diimpor dari papan klip
+ download	 unduhan
+ download(s) added	 unduhan ditambahkan
+ download(s) imported	 unduhan diimpor
+ downloading	 mengunduh
+ downloads	 unduhan
+ from the list and delete the downloaded file	 dari daftar dan hapus file yang diunduh
+ selected)	 dipilih)
+0 B/sec	0 B/dtk
+Add a new download (Ctrl+N)	Tambah unduhan baru (Ctrl+N)
+Add a new download with Add URL	Tambah unduhan baru dengan Tambah URL
+Addresses exported to 	Alamat diekspor ke 
+Application icon provided by the user; interface design is original to Instant Download Manager.	Ikon aplikasi diberikan oleh pengguna; desain antarmuka adalah milik Instant Download Manager.
+Context menu	Menu konteks
+Could not connect to the server	Tidak dapat terhubung ke server
+Do nothing	Lakukan apa-apa
+Download complete: 	Unduhan selesai: 
+Download failed: 	Unduhan gagal: 
+Downloads in this queue show here.	Unduhan dalam antrean ini ditampilkan di sini.
+Drop links or files to download	Lepaskan tautan atau file untuk diunduh
+Enter a URL template containing *	Masukkan templat URL yang berisi *
+Enter a file name	Masukkan nama file
+Enter a page address	Masukkan alamat halaman
+Enter a valid HTTP or HTTPS address	Masukkan alamat HTTP atau HTTPS yang valid
+Enter an address to download	Masukkan alamat untuk diunduh
+Enter at least one HTTP or HTTPS address	Masukkan setidaknya satu alamat HTTP atau HTTPS
+Exit Instant Download Manager	Keluar dari Instant Download Manager
+Export download addresses	Ekspor alamat unduhan
+Export download list backup	Ekspor cadangan daftar unduhan
+Fetch	Ambil
+Fetching...	Mengambil...
+Find in the download list	Cari dalam daftar unduhan
+Find next	Cari berikutnya
+Finished / 	Selesai / 
+Hide categories	Sembunyikan kategori
+Hide preview pane	Sembunyikan panel pratinjau
+Idle	Menganggur
+Images	Gambar
+Import download addresses	Impor alamat unduhan
+Import download list backup	Impor cadangan daftar unduhan
+KB/sec	KB/dtk
+Limit: 	Batas: 
+List of URLs	Daftar URL
+Manual proxy / socks configuration	Konfigurasi proksi / socks manual
+No downloads match the filter	Tidak ada unduhan yang cocok dengan filter
+No links found on the page	Tidak ada tautan ditemukan di halaman
+No proxy / socks	Tanpa proksi / socks
+Open a torrent file or magnet link	Buka file torrent atau tautan magnet
+Open the file	Buka file
+Open the file (complete) or the progress window	Buka file (selesai) atau jendela progres
+Open the folder	Buka folder
+Open the selected file or its progress window	Buka file yang dipilih atau jendela progresnya
+Open when done	Buka saat selesai
+Options (Ctrl+O)	Opsi (Ctrl+O)
+Page: 	Halaman: 
+Remove 	Hapus 
+Remove completed downloads from the list	Hapus unduhan yang selesai dari daftar
+Remove completed downloads whose files are missing	Hapus unduhan selesai yang filenya hilang
+Remove the selected downloads	Hapus unduhan yang dipilih
+Remove the selected downloads from the list	Hapus unduhan yang dipilih dari daftar
+Resume the selected downloads	Lanjutkan unduhan yang dipilih
+Select a download to preview	Pilih unduhan untuk dipratinjau
+Select at least one link	Pilih setidaknya satu tautan
+Show categories	Tampilkan kategori
+Show preview pane	Tampilkan panel pratinjau
+Start the main download queue	Mulai antrean unduhan utama
+Stop all downloads	Hentikan semua unduhan
+Stop the main download queue	Hentikan antrean unduhan utama
+Stop the selected downloads	Hentikan unduhan yang dipilih
+The files go to the Recycle Bin.	File akan dipindahkan ke Keranjang Sampah.
+The last number must be greater than or equal to the first	Angka terakhir harus lebih besar dari atau sama dengan angka pertama
+Too many addresses (limit 5000)	Terlalu banyak alamat (batas 5000)
+URL template with wildcard (*)	Templat URL dengan wildcard (*)
+Unfinished / 	Belum selesai / 
+Use system proxy settings	Gunakan pengaturan proksi sistem
+Version 1.0.0	Versi 1.0.0
+System default	Bawaan sistem
+Search languages...	Cari bahasa...
+No peers connected	Tidak ada peer terhubung
+Search files	Cari file
+file	file
+files	file
+seeds	seed
+Getting the file list from peers...	Mengambil daftar file dari peer...
+Choose a folder to save the files in	Pilih folder untuk menyimpan file
+Choose at least one file to download	Pilih setidaknya satu file untuk diunduh
+Could not get the file list from peers	Tidak dapat mengambil daftar file dari peer
+Files matching these names start unticked, for example: *.exe *.lnk	File yang cocok dengan nama ini mulai tidak dicentang, misalnya: *.exe *.lnk
+Keep sharing after the download finishes	Tetap berbagi setelah unduhan selesai
+Maximum number of peers for each torrent	Jumlah maksimum peer untuk setiap torrent
+No files	Tidak ada file
+Paste a magnet link or choose a .torrent file	Tempel tautan magnet atau pilih file .torrent
+0 = any free port	0 = port bebas apa saja
+0 = no upload limit	0 = tanpa batas unggah
+0 = share without a limit	0 = berbagi tanpa batas
+0 = share without a time limit	0 = berbagi tanpa batas waktu
+0 = unlimited	0 = tanpa batas
+0 = no time limit	0 = tanpa batas waktu
+0 = no limit	0 = tanpa batas
+Show the download progress window when a download starts	Tampilkan jendela progres unduhan saat unduhan dimulai
+When it is off, double-click a download in the list to see its progress.	Jika dimatikan, klik dua kali unduhan di daftar untuk melihat progresnya.
+If a file with the same name already exists:	Jika file dengan nama yang sama sudah ada:
+Ask what to do	Tanyakan apa yang harus dilakukan
+Save with a numbered name	Simpan dengan nama bernomor
+Overwrite the existing file	Timpa file yang sudah ada
+Skip the download	Lewati unduhan
+Numbered names look like "file (1).txt".	Nama bernomor seperti "file (1).txt".
+File already exists	File sudah ada
+A file with the same name already exists in the save folder:	File dengan nama yang sama sudah ada di folder simpan:
+Choose what to do with the new download.	Pilih apa yang harus dilakukan dengan unduhan baru.
+Rename	Ganti nama
+Overwrite	Timpa
+Bytes	Byte
+Open with...	Buka dengan...
+The file saved as	File disimpan sebagai
+Don't show this dialog again	Jangan tampilkan dialog ini lagi
+Show download complete dialog	Tampilkan dialog unduhan selesai

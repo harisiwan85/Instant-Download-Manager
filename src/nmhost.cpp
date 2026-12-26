@@ -1,0 +1,225 @@
+#include <windows.h>
+#include <shlobj.h>
+#include <string>
+#include <vector>
+#include <cstdio>
+#include <cstring>
+#include <cstdint>
+
+static const wchar_t* kHostName = L"com.instantdownloadmanager.host";
+static const wchar_t* kExtId = L"ljjkpaalcgingaojgedpfmoacaljifgc";
+
+static std::string utf8(const std::wstring& w) {
+    if (w.empty()) return {};
+    int n = WideCharToMultiByte(CP_UTF8, 0, w.data(), (int)w.size(), nullptr, 0, nullptr, nullptr);
+    std::string out(n, '\0');
+    WideCharToMultiByte(CP_UTF8, 0, w.data(), (int)w.size(), out.data(), n, nullptr, nullptr);
+    return out;
+}
+static std::wstring wide(const std::string& s) {
+    if (s.empty()) return {};
+    int n = MultiByteToWideChar(CP_UTF8, 0, s.data(), (int)s.size(), nullptr, 0);
+    std::wstring out(n, L'\0');
+    MultiByteToWideChar(CP_UTF8, 0, s.data(), (int)s.size(), out.data(), n);
+    return out;
+}
+
+static std::string json_escape(const std::string& s) {
+    std::string o;
+    for (char c : s) {
+        if (c == '"' || c == '\\') { o += '\\'; o += c; }
+        else if (c == '\n') o += "\\n";
+        else if (c == '\r') o += "\\r";
+        else if (c == '\t') o += "\\t";
+        else o += c;
+    }
+    return o;
+}
+
+static bool json_string(const std::string& json, const char* key, std::string& out) {
+    std::string pat = std::string("\"") + key + "\"";
+    size_t p = json.find(pat);
+    if (p == std::string::npos) return false;
+    p = json.find(':', p + pat.size());
+    if (p == std::string::npos) return false;
+    p = json.find('"', p + 1);
+    if (p == std::string::npos) return false;
+    std::string v;
+    for (size_t i = p + 1; i < json.size(); i++) {
+        char c = json[i];
+        if (c == '\\' && i + 1 < json.size()) {
+            char n = json[++i];
+            if (n == 'n') v += '\n';
+            else if (n == 'r') v += '\r';
+            else if (n == 't') v += '\t';
+            else v += n;
+        } else if (c == '"') {
+            out = v;
+            return true;
+        } else v += c;
+    }
+    return false;
+}
+
+static std::string read_msg() {
+    uint32_t len = 0;
+    if (fread(&len, 4, 1, stdin) != 1) return "";
+    if (len == 0 || len > 4 * 1024 * 1024) return "";
+    std::string buf(len, '\0');
+    if (fread(&buf[0], 1, len, stdin) != len) return "";
+    return buf;
+}
+
+static void write_msg(const std::string& s) {
+    uint32_t len = (uint32_t)s.size();
+    fwrite(&len, 4, 1, stdout);
+    fwrite(s.data(), 1, len, stdout);
+    fflush(stdout);
+}
+
+static std::wstring exe_dir() {
+    wchar_t buf[MAX_PATH * 2];
+    GetModuleFileNameW(nullptr, buf, MAX_PATH * 2);
+    std::wstring p(buf);
+    size_t pos = p.find_last_of(L"\\/");
+    return pos == std::wstring::npos ? L"." : p.substr(0, pos);
+}
+
+static std::wstring app_data_dir() {
+    wchar_t envbuf[MAX_PATH * 2];
+    DWORD en = GetEnvironmentVariableW(L"IDM_DATA_DIR", envbuf, MAX_PATH * 2);
+    if (en > 0 && en < MAX_PATH * 2) return std::wstring(envbuf, en);
+    wchar_t* p = nullptr;
+    std::wstring out;
+    if (SUCCEEDED(SHGetKnownFolderPath(FOLDERID_RoamingAppData, 0, nullptr, &p)) && p) {
+        out = std::wstring(p) + L"\\InstantDownloadManager";
+        CoTaskMemFree(p);
+    } else {
+        out = exe_dir() + L"\\data";
+    }
+    CreateDirectoryW(out.c_str(), nullptr);
+    return out;
+}
+
+static void mark_seen() {
+    std::wstring dir = app_data_dir();
+    CreateDirectoryW(dir.c_str(), nullptr);
+    std::wstring path = dir + L"\\extension_seen.txt";
+    FILE* f = _wfopen(path.c_str(), L"w");
+    if (f) { fprintf(f, "seen\n"); fclose(f); }
+}
+
+static bool forward_to_app(const std::string& url) {
+    HWND h = FindWindowW(L"InstantDownloadManagerWnd", nullptr);
+    if (h) {
+        COPYDATASTRUCT cds{};
+        cds.dwData = 1;
+        cds.cbData = (DWORD)url.size();
+        cds.lpData = (void*)url.data();
+        SendMessageW(h, WM_COPYDATA, 0, (LPARAM)&cds);
+        return true;
+    }
+    std::wstring app = exe_dir() + L"\\InstantDownloadManager.exe";
+    if (GetFileAttributesW(app.c_str()) == INVALID_FILE_ATTRIBUTES) return false;
+    std::wstring wurl = wide(url);
+    std::wstring cmd = L"\"" + app + L"\" \"" + wurl + L"\"";
+    STARTUPINFOW si{};
+    si.cb = sizeof(si);
+    PROCESS_INFORMATION pi{};
+    if (CreateProcessW(app.c_str(), &cmd[0], nullptr, nullptr, FALSE, 0, nullptr, nullptr, &si, &pi)) {
+        CloseHandle(pi.hThread);
+        CloseHandle(pi.hProcess);
+        return true;
+    }
+    return false;
+}
+
+static std::wstring manifest_path() {
+    return app_data_dir() + L"\\nmhost\\" + kHostName + L".json";
+}
+
+static bool write_manifest() {
+    std::wstring mp = manifest_path();
+    std::wstring dir = mp.substr(0, mp.find_last_of(L"\\/"));
+    CreateDirectoryW((app_data_dir() + L"\\nmhost").c_str(), nullptr);
+    std::wstring host_exe = exe_dir() + L"\\InstantDownloadManagerHost.exe";
+    std::string json = "{\n";
+    json += "  \"name\": \"" + utf8(kHostName) + "\",\n";
+    json += "  \"description\": \"Instant Download Manager native messaging host\",\n";
+    json += "  \"path\": \"" + json_escape(utf8(host_exe)) + "\",\n";
+    json += "  \"type\": \"stdio\",\n";
+    json += "  \"allowed_origins\": [\"chrome-extension://" + utf8(kExtId) + "/\"]\n";
+    json += "}\n";
+    FILE* f = _wfopen(mp.c_str(), L"wb");
+    if (!f) return false;
+    fwrite(json.data(), 1, json.size(), f);
+    fclose(f);
+    return true;
+}
+
+static const wchar_t* kRegKeys[] = {
+    L"Software\\Google\\Chrome\\NativeMessagingHosts\\com.instantdownloadmanager.host",
+    L"Software\\Microsoft\\Edge\\NativeMessagingHosts\\com.instantdownloadmanager.host",
+    L"Software\\BraveSoftware\\Brave-Browser\\NativeMessagingHosts\\com.instantdownloadmanager.host",
+    L"Software\\Chromium\\NativeMessagingHosts\\com.instantdownloadmanager.host",
+};
+
+static bool register_host() {
+    if (!write_manifest()) return false;
+    std::wstring mp = manifest_path();
+    for (auto* key : kRegKeys) {
+        HKEY h = nullptr;
+        if (RegCreateKeyExW(HKEY_CURRENT_USER, key, 0, nullptr, 0, KEY_WRITE, nullptr, &h, nullptr) != ERROR_SUCCESS) continue;
+        RegSetValueExW(h, nullptr, 0, REG_SZ, (const BYTE*)mp.c_str(), (DWORD)((mp.size() + 1) * sizeof(wchar_t)));
+        RegCloseKey(h);
+    }
+    return true;
+}
+
+static void unregister_host() {
+    for (auto* key : kRegKeys) RegDeleteKeyW(HKEY_CURRENT_USER, key);
+    DeleteFileW(manifest_path().c_str());
+}
+
+int wmain(int argc, wchar_t** argv) {
+    for (int i = 1; i < argc; i++) {
+        if (wcscmp(argv[i], L"--register") == 0) {
+            bool ok = register_host();
+            fwprintf(stdout, L"%s\n", ok ? L"Native messaging host registered." : L"Could not register the native messaging host.");
+            return ok ? 0 : 1;
+        }
+        if (wcscmp(argv[i], L"--unregister") == 0) {
+            unregister_host();
+            fwprintf(stdout, L"Native messaging host removed.\n");
+            return 0;
+        }
+    }
+    for (;;) {
+        std::string msg = read_msg();
+        if (msg.empty()) break;
+        std::string action;
+        json_string(msg, "action", action);
+        if (action == "ping") {
+            write_msg("{\"ok\":true,\"app\":\"Instant Download Manager\"}");
+            continue;
+        }
+        if (action == "download") {
+            std::string url;
+            json_string(msg, "url", url);
+            if (url.empty()) {
+                write_msg("{\"ok\":false,\"error\":\"no url\"}");
+                continue;
+            }
+            mark_seen();
+            bool ok = forward_to_app(url);
+            write_msg(ok ? "{\"ok\":true}" : "{\"ok\":false,\"error\":\"app not found\"}");
+            continue;
+        }
+        if (action == "rules") {
+            write_msg("{\"ok\":true,\"types\":\"\"}");
+            continue;
+        }
+        write_msg("{\"ok\":false,\"error\":\"unknown action\"}");
+    }
+    return 0;
+}

@@ -1,0 +1,24 @@
+# Build output
+build/
+resources.res
+
+# Local test / scratch data
+.scratch/
+bigfile.bin
+asan_t.c
+build_asan.bat
+
+# Reference material and backups (not part of the project)
+reference/
+backup/
+ATTRIBUTION.md
+
+# Tooling dependencies and reference-dependent scripts
+tools/node_modules/
+tools/package.json
+tools/package-lock.json
+tools/gen_icons.mjs
+tools/i18n_build.py
+tools/i18n_probe.py
+tools/i18n_wrap.py
+tools/list_unwrapped.py

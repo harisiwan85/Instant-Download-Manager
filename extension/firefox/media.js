@@ -98,13 +98,21 @@
     }
   }
 
+  function diag(info) {
+    try {
+      chrome.storage.local.set({ ytDiag: Object.assign({ ts: Date.now(), version: chrome.runtime.getManifest().version, page: location.href.slice(0, 120) }, info) });
+    } catch (e) {}
+  }
+
   async function resolveYouTube(vid) {
     if (!vid) return null;
     const c = ytCache.get(vid);
     if (c && c.exp > Date.now()) return c;
+    const results = [];
     for (const cl of YT_CLIENTS) {
       const d = await ytPlayer(vid, cl);
-      if (!d) continue;
+      if (!d) { results.push({ client: cl.name, error: 'request failed' }); continue; }
+      const ps = d.playabilityStatus || {};
       const fmts = (d.streamingData && d.streamingData.formats) || [];
       let best = null;
       for (const f of fmts) {
@@ -112,12 +120,14 @@
         const h = f.height || 0, br = f.bitrate || 0;
         if (!best || h > (best.height || 0) || (h === (best.height || 0) && br > (best.bitrate || 0))) best = f;
       }
-      if (!best) continue;
+      if (!best) { results.push({ client: cl.name, status: ps.status || '', reason: ps.reason || '', formats: fmts.length }); continue; }
       const title = (d.videoDetails && d.videoDetails.title) || vid;
       const out = { url: best.url, filename: ytFileName(title, best.mimeType), exp: Date.now() + 20 * 60 * 1000 };
       ytCache.set(vid, out);
+      diag({ vid, ok: true, client: cl.name, results });
       return out;
     }
+    diag({ vid, ok: false, results });
     return null;
   }
 
@@ -257,8 +267,9 @@
         } catch (err) { send('', ''); }
       };
       const url = e.url || mediaUrl(el);
-      if (url) { send(url, e.filename); return; }
       const vid = findVideoId(el);
+      diag({ click: true, vid, eUrl: e.url ? e.url.slice(0, 80) : '', mediaUrl: url ? url.slice(0, 80) : '' });
+      if (url) { send(url, e.filename); return; }
       if (vid) {
         resolveYouTube(vid).then((yt) => {
           if (yt) { send(yt.url, yt.filename); return; }

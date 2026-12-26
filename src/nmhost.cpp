@@ -110,6 +110,7 @@ static void mark_seen() {
 }
 
 static bool forward_to_app(const std::string& url) {
+    AllowSetForegroundWindow(ASFW_ANY);
     HWND h = FindWindowW(L"InstantDownloadManagerWnd", nullptr);
     if (h) {
         COPYDATASTRUCT cds{};

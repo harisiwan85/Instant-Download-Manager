@@ -118,7 +118,7 @@ struct Settings {
     bool delete_for_good = false;
     bool keep_stats = true;
     bool minimize_to_tray = false;
-    bool close_to_tray = false;
+    bool close_to_tray = true;
     bool tray_icon = true;
     bool dark_mode_support = true;
     bool always_dark = false;

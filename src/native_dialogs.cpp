@@ -96,7 +96,7 @@ static HWND CreateNDlg(const wchar_t* cls, const wchar_t* title, HWND owner, int
     HWND hwnd = CreateWindowExW(WS_EX_DLGMODALFRAME, cls, title, style, x, y, w, h, owner, nullptr, NInst(), param);
     if (!hwnd) return nullptr;
     if (owner) EnableWindow(owner, FALSE);
-    SetForegroundWindow(hwnd);
+    bring_to_front(hwnd);
     if (NFont()) {
         EnumChildWindows(hwnd, [](HWND c, LPARAM) -> BOOL { SendMessageW(c, WM_SETFONT, (WPARAM)NFont(), TRUE); return TRUE; }, 0);
     }

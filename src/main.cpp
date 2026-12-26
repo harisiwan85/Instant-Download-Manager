@@ -1664,14 +1664,17 @@ int WINAPI wWinMain(HINSTANCE hInst, HINSTANCE, PWSTR lpCmdLine, int nCmdShow) {
         app.settings.tray_icon = false;
         app.update_dark_theme();
         g_uitest.logf("UITEST start dir=%s", uitest_dir.c_str());
-    } else if (!args.empty()) {
-        app.handle_command_line(args);
     }
 
     if (pre.win_maximized) ShowWindow(hwnd, SW_SHOWMAXIMIZED);
     else ShowWindow(hwnd, nCmdShow == SW_HIDE ? SW_SHOW : nCmdShow);
     if (minimized && pre.tray_icon) ShowWindow(hwnd, SW_HIDE);
     UpdateWindow(hwnd);
+    if (!uitest_dir.empty()) {
+    } else if (!args.empty()) {
+        if (!minimized) native_ui::bring_to_front(hwnd);
+        app.handle_command_line(args);
+    }
 
     bool done = false;
     while (!done) {

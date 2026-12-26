@@ -77,7 +77,7 @@
 - Download list columns: Source (Web/Torrent chip), File Name, Q, Size, Status (icon + progress bar), Time left, Transfer rate, **Last Try Date**, **Description**, Upload speed, Peers, Share ratio, and more that can be enabled from **Customize URL List**. Rows are compact (24 px) with semibold text; torrent items show a **Seeding** status with its own icon.
 - Sort by clicking headers, filter per column with the funnel icon, search with the native **Find file** dialog (Ctrl+F: keyword, scope File name / Description / Site name-Download link-Parent web page-Referer, Match case, Match whole string only; F3 = Find Next), resize columns by dragging or double-clicking the column border, multi-select (Ctrl/Shift), right-click context menu, and open file/folder.
 - Double-clicking a row opens **File Properties**; Enter opens the file (complete) or its progress window.
-- Preview pane (Alt+P), Mini mode, and a tray icon (minimize/close to tray, Show/Exit menu). **Keep running when closing the window** works with or without the tray icon.
+- Preview pane (Alt+P), Mini mode, and a tray icon (Show/Exit menu). With the tray icon enabled, closing the window keeps the app running in the notification area; **Keep running when closing the window** also works without the tray icon. Use the tray menu's **Exit** to quit completely.
 - Native Win32 dialogs (separate dialog windows with native controls: tab control, checkboxes, edits, combo boxes, list views, buttons):
   - **Options** — 12 tabs: General, File types, Save to, Downloads, Connection, Remote, Proxy / Socks, Sites Logins, Sounds, Regional, Archives, Torrent.
   - **Add URL** — Address + history combo, **Use authorization** group with Login/Password, **Add the page's files instead of the page**, OK/Cancel, inline `Invalid address` error, clipboard prefill, Enter = OK, Esc = Cancel, Up/Down history navigation.
@@ -101,7 +101,7 @@
 ### Browser integration
 
 - Chrome (Manifest V3) extension in [`extension/chrome`](extension/chrome) plus a native messaging host (`InstantDownloadManagerHost.exe --register`).
-- Downloads started in the browser are cancelled there and handed to Instant Download Manager, which opens its Add URL dialog with the address filled in (or starts the download when the app is already running).
+- Downloads started in the browser are cancelled there and handed to Instant Download Manager, which brings itself to the front (even from the tray) and opens its Add URL dialog with the address filled in (or starts the download when the app is already running).
 - Right-click a link, video, audio, or image → **Download with Instant Download Manager**.
 - Popup with **Download this tab's address** and a capture on/off switch; options for the capture key (Alt/Ctrl/Shift/Delete) and file types the browser keeps.
 

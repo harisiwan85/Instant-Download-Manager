@@ -112,6 +112,20 @@ void activate_owner(HWND owner) {
     if (fg_tid && fg_tid != my_tid) AttachThreadInput(my_tid, fg_tid, FALSE);
 }
 
+void bring_to_front(HWND hwnd) {
+    if (!hwnd || !IsWindow(hwnd)) return;
+    HWND fg = GetForegroundWindow();
+    DWORD fg_tid = fg ? GetWindowThreadProcessId(fg, nullptr) : 0;
+    DWORD my_tid = GetCurrentThreadId();
+    if (fg_tid && fg_tid != my_tid) AttachThreadInput(my_tid, fg_tid, TRUE);
+    SetWindowPos(hwnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_SHOWWINDOW);
+    SetWindowPos(hwnd, HWND_NOTOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_SHOWWINDOW);
+    BringWindowToTop(hwnd);
+    SetForegroundWindow(hwnd);
+    SetActiveWindow(hwnd);
+    if (fg_tid && fg_tid != my_tid) AttachThreadInput(my_tid, fg_tid, FALSE);
+}
+
 static void center_on(HWND dlg, HWND owner, int w, int h) {
     RECT mr{};
     if (owner) GetWindowRect(owner, &mr);
@@ -650,7 +664,7 @@ void open_add_url(App& app) {
     restyle_borders(hwnd);
     if (!hwnd) { g_addurl = nullptr; delete st; return; }
     EnableWindow(app.hwnd, FALSE);
-    SetForegroundWindow(hwnd);
+    bring_to_front(hwnd);
     SetFocus(st->url);
     SendMessageW(st->url, CB_SETEDITSEL, 0, MAKELPARAM(0, -1));
 }
@@ -1178,6 +1192,7 @@ static void opt_read(OptState* st) {
             s.minimize_to_tray = get_check(GetDlgItem(st->page, 208));
             s.close_to_tray = get_check(GetDlgItem(st->page, 209));
             s.tray_icon = get_check(GetDlgItem(st->page, 210));
+            if (s.tray_icon) s.close_to_tray = true;
             s.tray_panel = get_check(GetDlgItem(st->page, 211));
             s.crash_send = get_check(GetDlgItem(st->page, 212));
             {
@@ -1640,6 +1655,13 @@ static LRESULT CALLBACK opt_proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
                 return 0;
             }
             if (st->tab == 0) {
+                if (id == 210 && code == BN_CLICKED) {
+                    if (get_check(GetDlgItem(st->page, 210))) {
+                        SendMessageW(GetDlgItem(st->page, 209), BM_SETCHECK, BST_CHECKED, 0);
+                        st->s.close_to_tray = true;
+                    }
+                    return 0;
+                }
                 if (id == 221) { set_text(GetDlgItem(st->page, 220), T("None")); st->s.show_hide_hotkey.clear(); return 0; }
                 if (id == 240) { open_test_integration(*st->app); return 0; }
                 if (id == 242) { open_keys_dialog(*st->app); return 0; }

@@ -108,17 +108,29 @@ void App::quit() {
 }
 
 void App::on_close_requested() {
-    if (settings.close_to_tray && !force_quit) {
+    if ((settings.close_to_tray || settings.tray_icon) && !force_quit) {
         ShowWindow(hwnd, SW_HIDE);
         return;
     }
     quit();
 }
 
+static void force_foreground(HWND h) {
+    if (!h) return;
+    HWND fg = GetForegroundWindow();
+    DWORD fg_tid = fg ? GetWindowThreadProcessId(fg, nullptr) : 0;
+    DWORD my_tid = GetCurrentThreadId();
+    if (fg_tid && fg_tid != my_tid) AttachThreadInput(my_tid, fg_tid, TRUE);
+    BringWindowToTop(h);
+    SetForegroundWindow(h);
+    SetActiveWindow(h);
+    if (fg_tid && fg_tid != my_tid) AttachThreadInput(my_tid, fg_tid, FALSE);
+}
+
 void App::show_main_window() {
     ShowWindow(hwnd, SW_SHOW);
     ShowWindow(hwnd, SW_RESTORE);
-    SetForegroundWindow(hwnd);
+    force_foreground(hwnd);
 }
 
 void App::toggle_main_window() {

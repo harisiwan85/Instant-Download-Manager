@@ -74,6 +74,7 @@
 
   const YT_CLIENTS = [
     { name: 'ANDROID_VR', version: '1.60.19', id: '28', extra: { androidSdkVersion: 32, osName: 'Android', osVersion: '12L', deviceMake: 'Oculus', deviceModel: 'Quest 3' } },
+    { name: 'WEB', version: '2.20241201.00.00', id: '1', extra: {} },
     { name: 'ANDROID', version: '20.10.38', id: '3', extra: { androidSdkVersion: 34, osName: 'Android', osVersion: '14' } },
     { name: 'IOS', version: '20.10.4', id: '5', extra: { deviceMake: 'Apple', deviceModel: 'iPhone16,2', osName: 'iPhone', osVersion: '18.1.0.22B83' } },
   ];
@@ -115,13 +116,21 @@
       if (!d) { results.push({ client: cl.name, error: 'request failed' }); continue; }
       const ps = d.playabilityStatus || {};
       const fmts = (d.streamingData && d.streamingData.formats) || [];
+      const afmts = (d.streamingData && d.streamingData.adaptiveFormats) || [];
       let best = null;
       for (const f of fmts) {
         if (!f || !f.url) continue;
         const h = f.height || 0, br = f.bitrate || 0;
         if (!best || h > (best.height || 0) || (h === (best.height || 0) && br > (best.bitrate || 0))) best = f;
       }
-      if (!best) { results.push({ client: cl.name, status: ps.status || '', reason: ps.reason || '', formats: fmts.length }); continue; }
+      if (!best) {
+        results.push({
+          client: cl.name, status: ps.status || '', reason: ps.reason || '',
+          formats: fmts.length, urlFormats: fmts.filter((f) => f && f.url).length, cipherFormats: fmts.filter((f) => f && f.signatureCipher).length,
+          adaptive: afmts.length, adaptiveUrl: afmts.filter((f) => f && f.url).length, adaptiveCipher: afmts.filter((f) => f && f.signatureCipher).length,
+        });
+        continue;
+      }
       const title = (d.videoDetails && d.videoDetails.title) || vid;
       const out = { url: best.url, filename: ytFileName(title, best.mimeType), exp: Date.now() + 20 * 60 * 1000 };
       ytCache.set(vid, out);

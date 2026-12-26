@@ -30,6 +30,10 @@ browser to Instant Download Manager.
   window stays hidden in the tray), with the address filled in; the progress window and the
   Download complete window appear on their own without opening the main window.
 - Right-click a link, video, audio or image: **Download with Instant Download Manager**.
+- Videos and audio on pages get a small **Download video** / **Download audio** button over
+  their top-right corner when you hover them (including inside iframes); clicking it hands the
+  media URL to Instant Download Manager. Can be turned off in the extension options
+  (**Show a download button over videos and audio**).
 - The popup has a **Download this tab's address** button and a capture on/off switch.
 - Options: capture on/off, the key to hold to let the browser download (Alt/Ctrl/Shift/Delete),
   and file types the browser keeps (for example `exe msi`).

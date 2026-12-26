@@ -103,6 +103,7 @@
 - Chrome (Manifest V3) extension in [`extension/chrome`](extension/chrome) plus a native messaging host (`InstantDownloadManagerHost.exe --register`).
 - Download links are intercepted before the browser starts downloading them (a content script cancels clicks on links to downloadable files and `download` links), so the browser's download manager never shows them; anything that still reaches `chrome.downloads.onCreated` is cancelled immediately and handed over. Instant Download Manager shows only its Add URL dialog on top of other windows (the main window stays hidden in the tray) with the address filled in; the progress window and the Download complete window then appear on their own without opening the main window.
 - Right-click a link, video, audio, or image → **Download with Instant Download Manager**.
+- Videos and audio on pages get a small **Download video** / **Download audio** button over their top-right corner on hover (including inside iframes); clicking it hands the media URL to Instant Download Manager. Can be disabled in the extension options.
 - Popup with **Download this tab's address** and a capture on/off switch; options for the capture key (Alt/Ctrl/Shift/Delete) and file types the browser keeps.
 
 ---

@@ -109,14 +109,16 @@ static void mark_seen() {
     if (f) { fprintf(f, "seen\n"); fclose(f); }
 }
 
-static bool forward_to_app(const std::string& url) {
+static bool forward_to_app(const std::string& url, const std::string& filename) {
     AllowSetForegroundWindow(ASFW_ANY);
     HWND h = FindWindowW(L"InstantDownloadManagerWnd", nullptr);
     if (h) {
+        std::string payload = url;
+        if (!filename.empty()) payload += "\n" + filename;
         COPYDATASTRUCT cds{};
         cds.dwData = 1;
-        cds.cbData = (DWORD)url.size();
-        cds.lpData = (void*)url.data();
+        cds.cbData = (DWORD)payload.size();
+        cds.lpData = (void*)payload.data();
         SendMessageW(h, WM_COPYDATA, 0, (LPARAM)&cds);
         return true;
     }
@@ -232,14 +234,15 @@ int wmain(int argc, wchar_t** argv) {
             continue;
         }
         if (action == "download") {
-            std::string url;
+            std::string url, filename;
             json_string(msg, "url", url);
+            json_string(msg, "filename", filename);
             if (url.empty()) {
                 write_msg("{\"ok\":false,\"error\":\"no url\"}");
                 continue;
             }
             mark_seen();
-            bool ok = forward_to_app(url);
+            bool ok = forward_to_app(url, filename);
             write_msg(ok ? "{\"ok\":true}" : "{\"ok\":false,\"error\":\"app not found\"}");
             continue;
         }

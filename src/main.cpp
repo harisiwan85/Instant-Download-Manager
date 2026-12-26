@@ -229,11 +229,18 @@ static LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lPara
             COPYDATASTRUCT* cds = (COPYDATASTRUCT*)lParam;
             if (cds && cds->lpData && cds->cbData > 0 && g_the_app) {
                 std::string text((const char*)cds->lpData, cds->cbData);
-                std::vector<std::string> parts;
-                for (auto& line : util::split(text, '\n')) {
-                    for (auto& tok : util::split(line, ' ')) if (!tok.empty()) parts.push_back(tok);
+                auto lines = util::split(text, '\n');
+                std::string first = lines.empty() ? "" : util::trim(lines[0]);
+                if (util::is_http_url(first)) {
+                    std::string name = lines.size() > 1 ? util::trim(lines[1]) : "";
+                    g_the_app->handle_incoming_url(first, name);
+                } else {
+                    std::vector<std::string> parts;
+                    for (auto& line : lines) {
+                        for (auto& tok : util::split(line, ' ')) if (!tok.empty()) parts.push_back(tok);
+                    }
+                    g_the_app->handle_command_line(parts);
                 }
-                g_the_app->handle_command_line(parts);
             }
             return TRUE;
         }

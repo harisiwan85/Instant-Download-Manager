@@ -527,7 +527,7 @@ static void fi_refresh(FiState* st) {
         if (!app->fi_probe.ok) {
             app->fi_error = app->fi_probe.error.empty() ? T("Could not connect to the server") : app->fi_probe.error;
         } else {
-            if (!app->fi_name_typed && !app->fi_probe.file_name.empty()) app->fi.file_name = app->fi_probe.file_name;
+            if (!app->fi_name_typed && !app->fi_name_suggested && !app->fi_probe.file_name.empty()) app->fi.file_name = app->fi_probe.file_name;
             app->fi.size = app->fi_probe.size;
             app->fi.resumable = app->fi_probe.resumable;
             app->fi.final_url = app->fi_probe.final_url;

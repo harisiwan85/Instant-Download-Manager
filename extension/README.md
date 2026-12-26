@@ -48,6 +48,9 @@ Instant Download Manager:
   too: the extension watches media requests (`video/*` / `audio/*` responses and known media
   hosts such as `googlevideo.com`, `fbcdn.net`, `video.twimg.com`) and the button hands over
   the captured media URL instead of the blob address.
+- On YouTube the extension asks the player API for a direct progressive stream (video + audio
+  in one MP4) and passes the video title as the file name, so the download is a complete,
+  playable file instead of a SABR/DASH segment.
 - The popup has a **Download this tab's address** button and a capture on/off switch.
 - Options: capture on/off, media download button on/off, the key to hold to let the browser
   download (Alt/Ctrl/Shift/Delete), and file types the browser keeps (for example `exe msi`).

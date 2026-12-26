@@ -207,6 +207,13 @@ void App::cmd_add_url_ok() {
         d.password = resolve_login_pass(url);
     }
     d.file_name = util::sanitize_filename(util::url_filename(url));
+    bool name_suggested = false;
+    if (!add_suggested_name.empty() && add_suggested_url == url) {
+        std::string sn = util::sanitize_filename(add_suggested_name);
+        if (!sn.empty()) { d.file_name = sn; name_suggested = true; }
+    }
+    add_suggested_name.clear();
+    add_suggested_url.clear();
     if (d.file_name.empty()) d.file_name = T("download");
     d.category = Model::category_for_file(settings, d.file_name);
     d.save_dir = Model::category_dir(settings, d.category);
@@ -217,10 +224,10 @@ void App::cmd_add_url_ok() {
     add_history(url);
     modal = Modal::None;
     gdi::ClosePopup();
-    cmd_probe_start(d);
+    cmd_probe_start(d, name_suggested);
 }
 
-void App::cmd_probe_start(const Download& d) {
+void App::cmd_probe_start(const Download& d, bool name_suggested) {
     if (fi_thread.joinable()) fi_thread.join();
     fi = d;
     fi_error.clear();
@@ -228,6 +235,7 @@ void App::cmd_probe_start(const Download& d) {
     fi_probe_done = false;
     fi_probe = ProbeResult();
     fi_name_typed = false;
+    fi_name_suggested = name_suggested;
     fi_cat_edited = false;
     fi_dir_edited = false;
     fi_remember = true;
@@ -999,7 +1007,7 @@ void App::draw_file_info() {
             if (!fi_probe.ok) {
                 fi_error = fi_probe.error.empty() ? T("Could not connect to the server") : fi_probe.error;
             } else {
-                if (fi.file_name.empty()) fi.file_name = fi_probe.file_name;
+                if (fi.file_name.empty() || (!fi_name_typed && !fi_name_suggested)) fi.file_name = fi_probe.file_name;
                 fi.size = fi_probe.size;
                 fi.resumable = fi_probe.resumable;
                 fi.final_url = fi_probe.final_url;

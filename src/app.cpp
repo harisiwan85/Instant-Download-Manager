@@ -1633,6 +1633,12 @@ void App::draw_context_menu() {
     Theme::PopMenuStyle();
 }
 
+void App::handle_incoming_url(const std::string& url, const std::string& name) {
+    add_suggested_name = name;
+    add_suggested_url = url;
+    cmd_add_url(url);
+}
+
 void App::handle_command_line(const std::vector<std::string>& args) {
     std::vector<std::string> urls;
     for (auto& a : args) {

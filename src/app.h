@@ -131,6 +131,7 @@ struct App {
 
     // Add URL
     std::string add_url, add_login, add_pass, add_error, add_dir;
+    std::string add_suggested_name, add_suggested_url;
     bool add_auth = false;
     bool add_page_files = false;
     bool add_reading = false;
@@ -146,6 +147,7 @@ struct App {
     std::thread fi_thread;
     bool fi_has_login = false;
     bool fi_name_typed = false;
+    bool fi_name_suggested = false;
     bool fi_cat_edited = false;
     bool fi_dir_edited = false;
     bool fi_remember = true;
@@ -260,6 +262,7 @@ struct App {
     void handle_dropped_files(const std::vector<std::string>& paths);
     void handle_dropped_text(const std::string& text);
     void handle_command_line(const std::vector<std::string>& args);
+    void handle_incoming_url(const std::string& url, const std::string& name);
     void show_main_window();
     void toggle_main_window();
     void quit();
@@ -323,7 +326,7 @@ struct App {
     void cmd_apply_settings();
     void cmd_theme_changed();
     void cmd_save();
-    void cmd_probe_start(const Download& d);
+    void cmd_probe_start(const Download& d, bool name_suggested = false);
     void cmd_grabber_fetch();
     void cmd_grabber_add(bool start_now);
     void cmd_batch_add();

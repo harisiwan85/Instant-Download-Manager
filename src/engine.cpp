@@ -124,6 +124,35 @@ std::string parse_content_disposition(const std::string& cd) {
     return "";
 }
 
+std::string ext_for_content_type(const std::string& ct) {
+    std::string l = util::lower(util::trim(ct));
+    auto semi = l.find(';');
+    if (semi != std::string::npos) l = util::trim(l.substr(0, semi));
+    if (l == "video/mp4") return ".mp4";
+    if (l == "video/webm") return ".webm";
+    if (l == "video/x-matroska") return ".mkv";
+    if (l == "video/quicktime") return ".mov";
+    if (l == "video/x-msvideo") return ".avi";
+    if (l == "video/mp2t") return ".ts";
+    if (l == "video/3gpp") return ".3gp";
+    if (l == "video/x-flv") return ".flv";
+    if (l == "audio/mp4" || l == "audio/x-m4a") return ".m4a";
+    if (l == "audio/mpeg") return ".mp3";
+    if (l == "audio/webm") return ".webm";
+    if (l == "audio/ogg") return ".ogg";
+    if (l == "audio/wav" || l == "audio/x-wav") return ".wav";
+    if (l == "audio/flac" || l == "audio/x-flac") return ".flac";
+    if (l == "audio/aac") return ".aac";
+    if (l == "image/jpeg") return ".jpg";
+    if (l == "image/png") return ".png";
+    if (l == "image/gif") return ".gif";
+    if (l == "image/webp") return ".webp";
+    if (l == "application/pdf") return ".pdf";
+    if (l == "application/zip") return ".zip";
+    if (l == "application/x-msdownload" || l == "application/vnd.microsoft.portable-executable") return ".exe";
+    return "";
+}
+
 uint64_t parse_content_range_total(const std::string& cr) {
     auto slash = cr.rfind('/');
     if (slash == std::string::npos) return 0;
@@ -1367,6 +1396,10 @@ ProbeResult Engine::probe_url(const std::string& url, const std::string& login, 
     r.content_type = ct;
     r.file_name = parse_content_disposition(cd);
     if (r.file_name.empty()) r.file_name = util::url_filename(url);
+    if (r.file_name.find('.') == std::string::npos) {
+        std::string ext = ext_for_content_type(ct);
+        if (!ext.empty()) r.file_name += ext;
+    }
     if (status == 206) {
         r.resumable = true;
         r.size = parse_content_range_total(cr);

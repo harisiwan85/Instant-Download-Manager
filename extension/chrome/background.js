@@ -38,8 +38,92 @@ chrome.webRequest.onBeforeRequest.addListener((d) => {
   }
 }, { urls: ['<all_urls>'] });
 
-chrome.tabs.onRemoved.addListener((id) => tabMedia.delete(id));
-chrome.tabs.onUpdated.addListener((id, info) => { if (info.status === 'loading') tabMedia.delete(id); });
+chrome.tabs.onRemoved.addListener((id) => { tabMedia.delete(id); ytCache.delete(id); });
+chrome.tabs.onUpdated.addListener((id, info) => { if (info.status === 'loading') { tabMedia.delete(id); ytCache.delete(id); } });
+
+const ytCache = new Map();
+const YT_UA = 'com.google.android.apps.youtube.vr.oculus/1.60.19 (Linux; U; Android 12L; eureka-user Build/SQ3A.220605.009.A1) gzip';
+
+function ytVideoId(tabUrl) {
+  try {
+    const u = new URL(tabUrl);
+    const h = u.hostname.replace(/^(www|m|music)\./, '');
+    if (h === 'youtu.be') return (u.pathname.split('/')[1] || '');
+    if (h === 'youtube.com' || h === 'youtube-nocookie.com') {
+      if (u.pathname === '/watch') return u.searchParams.get('v') || '';
+      const m = u.pathname.match(/^\/(shorts|embed|live|v)\/([A-Za-z0-9_-]{6,})/);
+      if (m) return m[2];
+    }
+  } catch (e) {}
+  return '';
+}
+
+function ytFileName(title, mime) {
+  let name = (title || 'video').replace(/[\\/:*?"<>|\r\n\t]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120) || 'video';
+  const ext = /webm/i.test(mime || '') ? '.webm' : (/3gpp/i.test(mime || '') ? '.3gp' : '.mp4');
+  return name + ext;
+}
+
+function getTab(tabId) {
+  return new Promise((resolve) => {
+    try {
+      chrome.tabs.get(tabId, (t) => resolve(t || null));
+    } catch (e) { resolve(null); }
+  });
+}
+
+async function resolveYouTube(tabId) {
+  if (tabId == null || tabId < 0) return null;
+  const tab = await getTab(tabId);
+  const vid = ytVideoId((tab && tab.url) || '');
+  if (!vid) return null;
+  const cached = ytCache.get(tabId);
+  if (cached && cached.vid === vid && cached.exp > Date.now()) return cached;
+  const body = {
+    context: {
+      client: {
+        clientName: 'ANDROID_VR', clientVersion: '1.60.19', androidSdkVersion: 32,
+        osName: 'Android', osVersion: '12L', deviceMake: 'Oculus', deviceModel: 'Quest 3',
+        hl: 'en', gl: 'US', userAgent: YT_UA,
+      },
+    },
+    videoId: vid, contentCheckOk: true, racyCheckOk: true,
+  };
+  try {
+    const r = await fetch('https://www.youtube.com/youtubei/v1/player?prettyPrint=false', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-YouTube-Client-Name': '28',
+        'X-YouTube-Client-Version': '1.60.19',
+        'User-Agent': YT_UA,
+      },
+      body: JSON.stringify(body),
+    });
+    if (!r.ok) return null;
+    const d = await r.json();
+    const fmts = (d && d.streamingData && d.streamingData.formats) || [];
+    let best = null;
+    for (const f of fmts) {
+      if (!f || !f.url) continue;
+      const h = f.height || 0, br = f.bitrate || 0;
+      if (!best || h > (best.height || 0) || (h === (best.height || 0) && br > (best.bitrate || 0))) best = f;
+    }
+    if (!best) return null;
+    const title = (d.videoDetails && d.videoDetails.title) || vid;
+    const out = { vid, url: best.url, filename: ytFileName(title, best.mimeType), exp: Date.now() + 20 * 60 * 1000 };
+    ytCache.set(tabId, out);
+    return out;
+  } catch (e) {
+    return null;
+  }
+}
+
+function isYouTubeMedia(url, referrer) {
+  if (/googlevideo\.com\//i.test(url || '')) return true;
+  if (/^blob:/i.test(url || '')) return true;
+  return /(^|\.)youtube\.com\//i.test(referrer || '');
+}
 
 function sendNative(msg) {
   return new Promise((resolve) => {
@@ -82,9 +166,14 @@ chrome.runtime.onInstalled.addListener(() => {
 });
 
 chrome.contextMenus.onClicked.addListener(async (info, tab) => {
-  const url = info.linkUrl || info.srcUrl || info.pageUrl;
+  let url = info.linkUrl || info.srcUrl || info.pageUrl;
   if (!url) return;
-  const resp = await sendNative({ action: 'download', url, referrer: (tab && tab.url) || '' });
+  let filename = '';
+  if (tab && tab.id != null && isYouTubeMedia(url, tab.url)) {
+    const yt = await resolveYouTube(tab.id);
+    if (yt) { url = yt.url; filename = yt.filename; }
+  }
+  const resp = await sendNative({ action: 'download', url, referrer: (tab && tab.url) || '', filename });
   if (resp && resp.ok) {
     chrome.action.setBadgeBackgroundColor({ color: '#1a7f37' });
     chrome.action.setBadgeText({ text: 'OK' });
@@ -116,14 +205,28 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     return true;
   }
   if (msg && msg.action === 'download') {
-    sendNative({ action: 'download', url: msg.url, referrer: msg.referrer || '' }).then(sendResponse);
+    (async () => {
+      let url = msg.url || '';
+      let filename = '';
+      const tabId = sender && sender.tab ? sender.tab.id : -1;
+      if (isYouTubeMedia(url, msg.referrer || '')) {
+        const yt = await resolveYouTube(tabId);
+        if (yt) { url = yt.url; filename = yt.filename; }
+      }
+      const resp = await sendNative({ action: 'download', url, referrer: msg.referrer || '', filename });
+      sendResponse(resp);
+    })();
     return true;
   }
   if (msg && msg.action === 'getMedia') {
-    const tabId = sender && sender.tab ? sender.tab.id : -1;
-    const m = tabMedia.get(tabId);
-    sendResponse(m ? { ok: true, url: m.url } : { ok: false });
-    return false;
+    (async () => {
+      const tabId = sender && sender.tab ? sender.tab.id : -1;
+      const yt = await resolveYouTube(tabId);
+      if (yt) { sendResponse({ ok: true, url: yt.url, filename: yt.filename }); return; }
+      const m = tabMedia.get(tabId);
+      sendResponse(m ? { ok: true, url: m.url } : { ok: false });
+    })();
+    return true;
   }
   return false;
 });

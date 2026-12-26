@@ -158,20 +158,46 @@ static bool write_manifest() {
     return true;
 }
 
+static std::wstring firefox_manifest_path() {
+    return app_data_dir() + L"\\nmhost\\com.instantdownloadmanager.host.firefox.json";
+}
+
+static bool write_firefox_manifest() {
+    std::wstring mp = firefox_manifest_path();
+    CreateDirectoryW((app_data_dir() + L"\\nmhost").c_str(), nullptr);
+    std::wstring host_exe = exe_dir() + L"\\InstantDownloadManagerHost.exe";
+    std::string json = "{\n";
+    json += "  \"name\": \"" + utf8(kHostName) + "\",\n";
+    json += "  \"description\": \"Instant Download Manager native messaging host\",\n";
+    json += "  \"path\": \"" + json_escape(utf8(host_exe)) + "\",\n";
+    json += "  \"type\": \"stdio\",\n";
+    json += "  \"allowed_extensions\": [\"instantdownloadmanager@harisiwan85\"]\n";
+    json += "}\n";
+    FILE* f = _wfopen(mp.c_str(), L"wb");
+    if (!f) return false;
+    fwrite(json.data(), 1, json.size(), f);
+    fclose(f);
+    return true;
+}
+
 static const wchar_t* kRegKeys[] = {
     L"Software\\Google\\Chrome\\NativeMessagingHosts\\com.instantdownloadmanager.host",
     L"Software\\Microsoft\\Edge\\NativeMessagingHosts\\com.instantdownloadmanager.host",
     L"Software\\BraveSoftware\\Brave-Browser\\NativeMessagingHosts\\com.instantdownloadmanager.host",
     L"Software\\Chromium\\NativeMessagingHosts\\com.instantdownloadmanager.host",
+    L"Software\\Mozilla\\NativeMessagingHosts\\com.instantdownloadmanager.host",
 };
 
 static bool register_host() {
     if (!write_manifest()) return false;
+    if (!write_firefox_manifest()) return false;
     std::wstring mp = manifest_path();
+    std::wstring fmp = firefox_manifest_path();
     for (auto* key : kRegKeys) {
         HKEY h = nullptr;
         if (RegCreateKeyExW(HKEY_CURRENT_USER, key, 0, nullptr, 0, KEY_WRITE, nullptr, &h, nullptr) != ERROR_SUCCESS) continue;
-        RegSetValueExW(h, nullptr, 0, REG_SZ, (const BYTE*)mp.c_str(), (DWORD)((mp.size() + 1) * sizeof(wchar_t)));
+        const std::wstring& path = (wcsstr(key, L"Mozilla") != nullptr) ? fmp : mp;
+        RegSetValueExW(h, nullptr, 0, REG_SZ, (const BYTE*)path.c_str(), (DWORD)((path.size() + 1) * sizeof(wchar_t)));
         RegCloseKey(h);
     }
     return true;
@@ -180,6 +206,7 @@ static bool register_host() {
 static void unregister_host() {
     for (auto* key : kRegKeys) RegDeleteKeyW(HKEY_CURRENT_USER, key);
     DeleteFileW(manifest_path().c_str());
+    DeleteFileW(firefox_manifest_path().c_str());
 }
 
 int wmain(int argc, wchar_t** argv) {

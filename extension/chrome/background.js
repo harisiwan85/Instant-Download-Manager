@@ -1,5 +1,46 @@
 const HOST = 'com.instantdownloadmanager.host';
 
+const tabMedia = new Map();
+
+function cleanMediaUrl(u) {
+  try {
+    const url = new URL(u);
+    if (/(^|\.)googlevideo\.com$/i.test(url.hostname)) {
+      url.searchParams.delete('range');
+      url.searchParams.delete('rn');
+      url.searchParams.delete('rbuf');
+      return url.toString();
+    }
+  } catch (e) {}
+  return u;
+}
+
+function rememberMedia(tabId, url) {
+  if (tabId == null || tabId < 0) return;
+  if (!/^https?:/i.test(url)) return;
+  tabMedia.set(tabId, { url: cleanMediaUrl(url), ts: Date.now() });
+}
+
+chrome.webRequest.onHeadersReceived.addListener((d) => {
+  if (d.tabId < 0) return;
+  const h = d.responseHeaders || [];
+  let ct = '';
+  for (const x of h) if ((x.name || '').toLowerCase() === 'content-type') ct = x.value || '';
+  if (/^(video|audio)\//i.test((ct || '').trim())) rememberMedia(d.tabId, d.url);
+}, { urls: ['<all_urls>'] }, ['responseHeaders']);
+
+chrome.webRequest.onBeforeRequest.addListener((d) => {
+  if (d.tabId < 0) return;
+  if (d.type !== 'media' && d.type !== 'xmlhttprequest' && d.type !== 'other') return;
+  const u = d.url || '';
+  if (/(^|\.)googlevideo\.com\//i.test(u) || /(^|\.)fbcdn\.net\//i.test(u) || /(^|\.)video\.twimg\.com\//i.test(u)) {
+    rememberMedia(d.tabId, u);
+  }
+}, { urls: ['<all_urls>'] });
+
+chrome.tabs.onRemoved.addListener((id) => tabMedia.delete(id));
+chrome.tabs.onUpdated.addListener((id, info) => { if (info.status === 'loading') tabMedia.delete(id); });
+
 function sendNative(msg) {
   return new Promise((resolve) => {
     try {
@@ -77,6 +118,12 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (msg && msg.action === 'download') {
     sendNative({ action: 'download', url: msg.url, referrer: msg.referrer || '' }).then(sendResponse);
     return true;
+  }
+  if (msg && msg.action === 'getMedia') {
+    const tabId = sender && sender.tab ? sender.tab.id : -1;
+    const m = tabMedia.get(tabId);
+    sendResponse(m ? { ok: true, url: m.url } : { ok: false });
+    return false;
   }
   return false;
 });

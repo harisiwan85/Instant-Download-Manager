@@ -46,15 +46,25 @@
     e.host.style.top = top + 'px';
   }
 
-  function show(el, e) {
-    if (!enabled || !panelOn) return;
-    const url = mediaUrl(el);
-    if (!url) return;
-    e.url = url;
+  function showPanel(el, e) {
     e.label.textContent = el.tagName === 'AUDIO' ? 'Download audio' : 'Download video';
     e.host.style.display = 'block';
     e.visible = true;
     place(el, e);
+  }
+
+  function show(el, e) {
+    if (!enabled || !panelOn) return;
+    const url = mediaUrl(el);
+    if (url) { e.url = url; showPanel(el, e); return; }
+    try {
+      chrome.runtime.sendMessage({ action: 'getMedia' }, (resp) => {
+        if (!resp || !resp.ok || !resp.url) return;
+        if (!el.matches(':hover') && !e.btn.matches(':hover')) return;
+        e.url = resp.url;
+        showPanel(el, e);
+      });
+    } catch (err) {}
   }
 
   function hide(el, e) {

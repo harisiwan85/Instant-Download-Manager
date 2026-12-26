@@ -219,9 +219,16 @@
       ev.stopPropagation();
       const send = (url, filename) => {
         if (!url) return;
+        let ok = true;
         try {
-          chrome.runtime.sendMessage({ action: 'download', url, filename: filename || '', referrer: location.href }, () => {});
-        } catch (err) {}
+          chrome.runtime.sendMessage({ action: 'download', url, filename: filename || '', referrer: location.href }, () => {
+            if (chrome.runtime.lastError) label.textContent = 'Refresh page';
+          });
+        } catch (err) {
+          ok = false;
+          label.textContent = 'Refresh page';
+        }
+        if (!ok) return;
         label.textContent = 'Sent';
         setTimeout(() => { if (e.visible) label.textContent = el.tagName === 'AUDIO' ? 'Download audio' : 'Download video'; }, 1200);
       };

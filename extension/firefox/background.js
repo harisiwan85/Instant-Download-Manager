@@ -97,6 +97,13 @@ chrome.runtime.onInstalled.addListener(() => {
       contexts: ['video', 'audio', 'image'],
     });
   });
+  try {
+    chrome.tabs.query({ url: ['*://*.youtube.com/*', '*://youtu.be/*'] }, (tabs) => {
+      for (const t of tabs || []) {
+        if (t && t.id != null) { try { chrome.tabs.reload(t.id); } catch (e) {} }
+      }
+    });
+  } catch (e) {}
 });
 
 chrome.contextMenus.onClicked.addListener(async (info, tab) => {

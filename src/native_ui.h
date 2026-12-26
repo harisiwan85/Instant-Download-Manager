@@ -23,6 +23,7 @@ void open_row_context_menu(App& app, uint64_t row_id, int screen_x, int screen_y
 bool dialog_key(HWND top, WPARAM vk);
 void restyle_borders(HWND root);
 void activate_owner(HWND owner);
+void mark_owner_visibility(HWND owner);
 void bring_to_front(HWND hwnd);
 void open_file_info(App& app);
 void open_properties(App& app, uint64_t id);

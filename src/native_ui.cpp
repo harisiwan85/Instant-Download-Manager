@@ -96,9 +96,15 @@ void restyle_borders(HWND root) {
     }, 0);
 }
 
+void mark_owner_visibility(HWND owner) {
+    if (!owner) return;
+    SetPropW(owner, L"idm_owner_was_visible", (HANDLE)(INT_PTR)(IsWindowVisible(owner) ? 1 : 0));
+}
+
 void activate_owner(HWND owner) {
     if (!owner) return;
     EnableWindow(owner, TRUE);
+    if (!GetPropW(owner, L"idm_owner_was_visible")) return;
     if (IsIconic(owner)) ShowWindow(owner, SW_RESTORE);
     else ShowWindow(owner, SW_SHOW);
     HWND fg = GetForegroundWindow();
@@ -445,6 +451,7 @@ void open_confirm(App& app, const std::string& text, std::function<void()> actio
     int x = mr.left + ((mr.right - mr.left) - w) / 2;
     int y = mr.top + ((mr.bottom - mr.top) - h) / 2;
     g_confirm = st;
+    mark_owner_visibility(app.hwnd);
     HWND hwnd = CreateWindowExW(WS_EX_DLGMODALFRAME, L"IDMConfirmDlg", W(T("Instant Download Manager")).c_str(), style, x, y, w, h, app.hwnd, nullptr, inst(), st);
     restyle_borders(hwnd);
     if (!hwnd) { g_confirm = nullptr; delete st; return; }
@@ -529,6 +536,7 @@ void open_duplicate(App& app, uint64_t id, const std::string& name) {
     int x = mr.left + ((mr.right - mr.left) - w) / 2;
     int y = mr.top + ((mr.bottom - mr.top) - h) / 2;
     g_dup = st;
+    mark_owner_visibility(app.hwnd);
     HWND hwnd = CreateWindowExW(WS_EX_DLGMODALFRAME, L"IDMDupDlg", W(T("File already exists")).c_str(), style, x, y, w, h, app.hwnd, nullptr, inst(), st);
     restyle_borders(hwnd);
     if (!hwnd) { g_dup = nullptr; delete st; return; }
@@ -672,6 +680,7 @@ void open_add_url(App& app) {
         y = wa.top + ((wa.bottom - wa.top) - h) / 2;
     }
     g_addurl = st;
+    mark_owner_visibility(app.hwnd);
     HWND hwnd = CreateWindowExW(WS_EX_DLGMODALFRAME, L"IDMAddUrlDlg", W(T("Enter new address to download")).c_str(), style, x, y, w, h, owner_visible ? app.hwnd : nullptr, nullptr, inst(), st);
     restyle_borders(hwnd);
     if (!hwnd) { g_addurl = nullptr; delete st; return; }
@@ -1400,6 +1409,7 @@ static void open_test_integration(App& app) {
     RECT mr{}; GetWindowRect(app.hwnd, &mr);
     int x = mr.left + ((mr.right - mr.left) - w) / 2;
     int y = mr.top + ((mr.bottom - mr.top) - h) / 2;
+    mark_owner_visibility(app.hwnd);
     HWND hwnd = CreateWindowExW(WS_EX_DLGMODALFRAME, L"IDMTestIntDlg", W(T("Test browser integration")).c_str(), style, x, y, w, h, app.hwnd, nullptr, inst(), st);
     restyle_borders(hwnd);
     if (!hwnd) { delete st; return; }
@@ -1482,6 +1492,7 @@ static void open_keys_dialog(App& app) {
     RECT mr{}; GetWindowRect(app.hwnd, &mr);
     int x = mr.left + ((mr.right - mr.left) - w) / 2;
     int y = mr.top + ((mr.bottom - mr.top) - h) / 2;
+    mark_owner_visibility(app.hwnd);
     HWND hwnd = CreateWindowExW(WS_EX_DLGMODALFRAME, L"IDMKeysDlg", W(T("Keys")).c_str(), style, x, y, w, h, app.hwnd, nullptr, inst(), st);
     restyle_borders(hwnd);
     if (!hwnd) { delete st; return; }
@@ -1580,6 +1591,7 @@ static void open_export_import(App& app) {
     RECT mr{}; GetWindowRect(app.hwnd, &mr);
     int x = mr.left + ((mr.right - mr.left) - w) / 2;
     int y = mr.top + ((mr.bottom - mr.top) - h) / 2;
+    mark_owner_visibility(app.hwnd);
     HWND hwnd = CreateWindowExW(WS_EX_DLGMODALFRAME, L"IDMExpImpDlg", W(T("Export / Import settings")).c_str(), style, x, y, w, h, app.hwnd, nullptr, inst(), st);
     restyle_borders(hwnd);
     if (!hwnd) { delete st; return; }
@@ -1779,6 +1791,7 @@ void open_options(App& app) {
     int x = mr.left + ((mr.right - mr.left) - w) / 2;
     int y = mr.top + ((mr.bottom - mr.top) - h) / 2;
     g_opt = st;
+    mark_owner_visibility(app.hwnd);
     HWND hwnd = CreateWindowExW(WS_EX_DLGMODALFRAME, L"IDMOptionsDlg", W(T("Instant Download Manager Configuration")).c_str(), style, x, y, w, h, app.hwnd, nullptr, inst(), st);
     restyle_borders(hwnd);
     if (!hwnd) { g_opt = nullptr; delete st; return; }

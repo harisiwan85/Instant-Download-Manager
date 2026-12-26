@@ -857,10 +857,21 @@ static HWND make_win(const wchar_t* cls, const std::wstring& title, HWND owner, 
     RECT rc{0, 0, cw, ch};
     AdjustWindowRectEx(&rc, style, FALSE, exstyle);
     int ww = rc.right - rc.left, wh = rc.bottom - rc.top;
-    RECT mr{};
-    if (owner) GetWindowRect(owner, &mr);
-    int x = mr.left + ((mr.right - mr.left) - ww) / 2;
-    int y = mr.top + ((mr.bottom - mr.top) - wh) / 2;
+    int x, y;
+    if (owner && IsWindowVisible(owner)) {
+        RECT mr{};
+        GetWindowRect(owner, &mr);
+        x = mr.left + ((mr.right - mr.left) - ww) / 2;
+        y = mr.top + ((mr.bottom - mr.top) - wh) / 2;
+    } else {
+        POINT pt{}; GetCursorPos(&pt);
+        HMONITOR mon = MonitorFromPoint(pt, MONITOR_DEFAULTTONEAREST);
+        MONITORINFO mi{}; mi.cbSize = sizeof(mi);
+        RECT wa{0, 0, GetSystemMetrics(SM_CXSCREEN), GetSystemMetrics(SM_CYSCREEN)};
+        if (mon && GetMonitorInfoW(mon, &mi)) wa = mi.rcWork;
+        x = wa.left + ((wa.right - wa.left) - ww) / 2;
+        y = wa.top + ((wa.bottom - wa.top) - wh) / 2;
+    }
     HWND h = CreateWindowExW(exstyle, cls, title.c_str(), style | WS_VISIBLE, x, y, ww, wh, nullptr, nullptr, WI(), param);
     return h;
 }
@@ -923,7 +934,7 @@ void render_child_windows(App& app) {
             w->id = pw.id;
             HWND h = make_win(L"IDMProgWnd", W2(title), app.hwnd, PWW, PWH, w,
                               WS_POPUP | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX, WS_EX_APPWINDOW);
-            if (h) { restyle_borders(h); g_entries.push_back({h, 0, pw.id}); g_wins_hwnds.push_back(h); }
+            if (h) { restyle_borders(h); g_entries.push_back({h, 0, pw.id}); g_wins_hwnds.push_back(h); bring_to_front(h); }
             else delete w;
         }
     }
@@ -938,7 +949,7 @@ void render_child_windows(App& app) {
             w->id = n.id;
             HWND h = make_win(L"IDMCompleteWnd", W2(T("Download complete")), app.hwnd, 455, 215, w,
                               WS_POPUP | WS_CAPTION | WS_SYSMENU, WS_EX_DLGMODALFRAME);
-            if (h) { restyle_borders(h); g_entries.push_back({h, 1, n.id}); g_wins_hwnds.push_back(h); }
+            if (h) { restyle_borders(h); g_entries.push_back({h, 1, n.id}); g_wins_hwnds.push_back(h); bring_to_front(h); }
             else delete w;
         }
     }

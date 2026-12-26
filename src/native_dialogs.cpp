@@ -93,6 +93,7 @@ static HWND CreateNDlg(const wchar_t* cls, const wchar_t* title, HWND owner, int
     else { mr.right = GetSystemMetrics(SM_CXSCREEN); mr.bottom = GetSystemMetrics(SM_CYSCREEN); }
     int x = mr.left + ((mr.right - mr.left) - w) / 2;
     int y = mr.top + ((mr.bottom - mr.top) - h) / 2;
+    mark_owner_visibility(owner);
     HWND hwnd = CreateWindowExW(WS_EX_DLGMODALFRAME, cls, title, style, x, y, w, h, owner, nullptr, NInst(), param);
     if (!hwnd) return nullptr;
     if (owner) EnableWindow(owner, FALSE);

@@ -27,7 +27,8 @@ browser to Instant Download Manager.
   `chrome.downloads.onCreated` (for example `Content-Disposition` responses) are cancelled
   immediately and handed over as well.
 - Instant Download Manager shows only its Add URL dialog on top of other windows (the main
-  window stays hidden in the tray), with the address filled in.
+  window stays hidden in the tray), with the address filled in; the progress window and the
+  Download complete window appear on their own without opening the main window.
 - Right-click a link, video, audio or image: **Download with Instant Download Manager**.
 - The popup has a **Download this tab's address** button and a capture on/off switch.
 - Options: capture on/off, the key to hold to let the browser download (Alt/Ctrl/Shift/Delete),

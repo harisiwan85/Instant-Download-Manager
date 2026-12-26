@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Instant Download Manager Integration",
   "short_name": "IDM Integration",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Hands downloads started in the browser to Instant Download Manager.",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAstALb2Gs135icwOtc4wgBzfi+V7tRTIjZLT5oV2r3Q4cGWC6ovF3o0X8EJEIWObg7EH/AYW/jneBwyrrj0EmogeB9D5rM8G1ZPzAZPvBHSQ9cP8K27d9xamzKn4CmB/kcUhZKHbCdyk4plmGfgxqH1k9DqBffnE3B3WfM0Fy+MX/CBMyVViCQsbzJqC0alrUWehhOrJtWaUTf/L6KNGYZkc5YJnW697j/0t6xkYPNOFMP8obVUgtQ4HuMSGRKxv7N/YRRnLj6WDnWtGvFa+2dhkGxStLn8umRF/TVGa2c24NWYfb1K3tHco1g3G9cqYU8HCVstVifP1483jtU8ufKQIDAQAB",
   "permissions": [

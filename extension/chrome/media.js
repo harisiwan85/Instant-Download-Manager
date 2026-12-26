@@ -72,46 +72,53 @@
     return name + ext;
   }
 
+  const YT_CLIENTS = [
+    { name: 'ANDROID_VR', version: '1.60.19', id: '28', extra: { androidSdkVersion: 32, osName: 'Android', osVersion: '12L', deviceMake: 'Oculus', deviceModel: 'Quest 3' } },
+    { name: 'ANDROID', version: '20.10.38', id: '3', extra: { androidSdkVersion: 34, osName: 'Android', osVersion: '14' } },
+    { name: 'IOS', version: '20.10.4', id: '5', extra: { deviceMake: 'Apple', deviceModel: 'iPhone16,2', osName: 'iPhone', osVersion: '18.1.0.22B83' } },
+  ];
+
+  async function ytPlayer(vid, cl) {
+    const client = Object.assign({ clientName: cl.name, clientVersion: cl.version, hl: 'en', gl: 'US' }, cl.extra);
+    try {
+      const r = await fetch('https://www.youtube.com/youtubei/v1/player?prettyPrint=false', {
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-YouTube-Client-Name': cl.id,
+          'X-YouTube-Client-Version': cl.version,
+        },
+        body: JSON.stringify({ context: { client }, videoId: vid, contentCheckOk: true, racyCheckOk: true }),
+      });
+      if (!r.ok) return null;
+      return await r.json();
+    } catch (e) {
+      return null;
+    }
+  }
+
   async function resolveYouTube(vid) {
     if (!vid) return null;
     const c = ytCache.get(vid);
     if (c && c.exp > Date.now()) return c;
-    try {
-      const r = await fetch('https://www.youtube.com/youtubei/v1/player?prettyPrint=false', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-YouTube-Client-Name': '28',
-          'X-YouTube-Client-Version': '1.60.19',
-        },
-        body: JSON.stringify({
-          context: {
-            client: {
-              clientName: 'ANDROID_VR', clientVersion: '1.60.19', androidSdkVersion: 32,
-              osName: 'Android', osVersion: '12L', deviceMake: 'Oculus', deviceModel: 'Quest 3',
-              hl: 'en', gl: 'US',
-            },
-          },
-          videoId: vid, contentCheckOk: true, racyCheckOk: true,
-        }),
-      });
-      if (!r.ok) return null;
-      const d = await r.json();
-      const fmts = (d && d.streamingData && d.streamingData.formats) || [];
+    for (const cl of YT_CLIENTS) {
+      const d = await ytPlayer(vid, cl);
+      if (!d) continue;
+      const fmts = (d.streamingData && d.streamingData.formats) || [];
       let best = null;
       for (const f of fmts) {
         if (!f || !f.url) continue;
         const h = f.height || 0, br = f.bitrate || 0;
         if (!best || h > (best.height || 0) || (h === (best.height || 0) && br > (best.bitrate || 0))) best = f;
       }
-      if (!best) return null;
+      if (!best) continue;
       const title = (d.videoDetails && d.videoDetails.title) || vid;
       const out = { url: best.url, filename: ytFileName(title, best.mimeType), exp: Date.now() + 20 * 60 * 1000 };
       ytCache.set(vid, out);
       return out;
-    } catch (e) {
-      return null;
     }
+    return null;
   }
 
   try {
@@ -212,6 +219,7 @@
     btn.className = 'btn';
     let iconUrl = '';
     try { iconUrl = chrome.runtime.getURL('icons/icon32.png'); } catch (err) {}
+    try { btn.title = 'Instant Download Manager ' + chrome.runtime.getManifest().version; } catch (err) {}
     const img = document.createElement('img');
     img.className = 'ic';
     img.alt = '';

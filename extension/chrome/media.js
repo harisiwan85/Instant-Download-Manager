@@ -17,15 +17,42 @@
   const entries = new Map();
   const ytCache = new Map();
 
+  function idFromHref(href) {
+    try {
+      const u = new URL(href, location.href);
+      if (u.pathname === '/watch') return u.searchParams.get('v') || '';
+      const m = u.pathname.match(/^\/(shorts|embed|live|v)\/([A-Za-z0-9_-]{6,})/);
+      if (m) return m[2];
+    } catch (e) {}
+    return '';
+  }
+
   function ytVideoId() {
     try {
       const u = new URL(location.href);
       const h = u.hostname.replace(/^(www|m|music)\./, '');
       if (h === 'youtu.be') return u.pathname.split('/')[1] || '';
-      if (h === 'youtube.com' || h === 'youtube-nocookie.com') {
-        if (u.pathname === '/watch') return u.searchParams.get('v') || '';
-        const m = u.pathname.match(/^\/(shorts|embed|live|v)\/([A-Za-z0-9_-]{6,})/);
-        if (m) return m[2];
+      if (h === 'youtube.com' || h === 'youtube-nocookie.com') return idFromHref(location.href);
+    } catch (e) {}
+    return '';
+  }
+
+  function findVideoId(el) {
+    const fromUrl = ytVideoId();
+    if (fromUrl) return fromUrl;
+    try {
+      let n = el;
+      for (let i = 0; i < 12 && n && n.querySelectorAll; i++, n = n.parentElement) {
+        if (n.querySelectorAll('video').length > 1) break;
+        if (n.tagName === 'A' && n.href) {
+          const id = idFromHref(n.href);
+          if (id) return id;
+        }
+        const a = n.querySelector('a[href*="watch?v="], a[href*="/shorts/"]');
+        if (a) {
+          const id = idFromHref(a.href);
+          if (id) return id;
+        }
       }
     } catch (e) {}
     return '';
@@ -37,8 +64,7 @@
     return name + ext;
   }
 
-  async function resolveYouTube() {
-    const vid = ytVideoId();
+  async function resolveYouTube(vid) {
     if (!vid) return null;
     const c = ytCache.get(vid);
     if (c && c.exp > Date.now()) return c;
@@ -83,7 +109,7 @@
   try {
     chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       if (msg && msg.action === 'resolveYoutube') {
-        resolveYouTube().then((yt) => sendResponse(yt ? { ok: true, url: yt.url, filename: yt.filename } : { ok: false }));
+        resolveYouTube(ytVideoId()).then((yt) => sendResponse(yt ? { ok: true, url: yt.url, filename: yt.filename } : { ok: false }));
         return true;
       }
       return false;
@@ -130,29 +156,27 @@
   function show(el, e) {
     if (!enabled || !panelOn) return;
     const url = mediaUrl(el);
-    if (ytVideoId()) {
-      resolveYouTube().then((yt) => {
-        if (!yt) {
-          if (url) { e.url = url; e.filename = ''; showPanel(el, e); }
-          return;
-        }
-        if (!el.matches(':hover') && !e.btn.matches(':hover')) return;
+    const vid = findVideoId(el);
+    e.url = url;
+    e.filename = '';
+    showPanel(el, e);
+    if (vid) {
+      resolveYouTube(vid).then((yt) => {
+        if (!yt) return;
         e.url = yt.url;
         e.filename = yt.filename;
-        showPanel(el, e);
       });
       return;
     }
-    if (url) { e.url = url; e.filename = ''; showPanel(el, e); return; }
-    try {
-      chrome.runtime.sendMessage({ action: 'getMedia' }, (resp) => {
-        if (!resp || !resp.ok || !resp.url) return;
-        if (!el.matches(':hover') && !e.btn.matches(':hover')) return;
-        e.url = resp.url;
-        e.filename = resp.filename || '';
-        showPanel(el, e);
-      });
-    } catch (err) {}
+    if (!url) {
+      try {
+        chrome.runtime.sendMessage({ action: 'getMedia' }, (resp) => {
+          if (!resp || !resp.ok || !resp.url) return;
+          e.url = resp.url;
+          e.filename = resp.filename || '';
+        });
+      } catch (err) {}
+    }
   }
 
   function hide(el, e) {
@@ -193,13 +217,18 @@
     btn.addEventListener('click', (ev) => {
       ev.preventDefault();
       ev.stopPropagation();
+      const send = (url, filename) => {
+        if (!url) return;
+        try {
+          chrome.runtime.sendMessage({ action: 'download', url, filename: filename || '', referrer: location.href }, () => {});
+        } catch (err) {}
+        label.textContent = 'Sent';
+        setTimeout(() => { if (e.visible) label.textContent = el.tagName === 'AUDIO' ? 'Download audio' : 'Download video'; }, 1200);
+      };
       const url = e.url || mediaUrl(el);
-      if (!url) return;
-      try {
-        chrome.runtime.sendMessage({ action: 'download', url, filename: e.filename || '', referrer: location.href }, () => {});
-      } catch (err) {}
-      label.textContent = 'Sent';
-      setTimeout(() => { if (e.visible) label.textContent = el.tagName === 'AUDIO' ? 'Download audio' : 'Download video'; }, 1200);
+      if (url) { send(url, e.filename); return; }
+      const vid = findVideoId(el);
+      if (vid) resolveYouTube(vid).then((yt) => { if (yt) send(yt.url, yt.filename); });
     });
     btn.addEventListener('mouseenter', () => { clearTimeout(e.timer); });
     btn.addEventListener('mouseleave', () => {

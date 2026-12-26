@@ -21,9 +21,13 @@ browser to Instant Download Manager.
 
 ## What it does
 
-- Downloads started in the browser (`chrome.downloads.onCreated`) are cancelled there and
-  handed to Instant Download Manager, which opens its Add URL dialog with the address filled
-  in (or starts the download when the app is already running).
+- Download links are intercepted before the browser starts downloading them (a content
+  script cancels clicks on links to downloadable files and on `download` links), so the
+  browser's own download manager never shows them. Downloads that still reach
+  `chrome.downloads.onCreated` (for example `Content-Disposition` responses) are cancelled
+  immediately and handed over as well.
+- Instant Download Manager shows only its Add URL dialog on top of other windows (the main
+  window stays hidden in the tray), with the address filled in.
 - Right-click a link, video, audio or image: **Download with Instant Download Manager**.
 - The popup has a **Download this tab's address** button and a capture on/off switch.
 - Options: capture on/off, the key to hold to let the browser download (Alt/Ctrl/Shift/Delete),

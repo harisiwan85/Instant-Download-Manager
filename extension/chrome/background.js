@@ -57,15 +57,15 @@ chrome.downloads.onCreated.addListener(async (item) => {
   if (!item.url || !/^https?:/i.test(item.url)) return;
   if (item.byExtensionId === chrome.runtime.id) return;
   if (isExcluded(item.url, s.excluded)) return;
+  try { await chrome.downloads.cancel(item.id); } catch (e) {}
   const resp = await sendNative({ action: 'download', url: item.url, referrer: item.referrer || '', filename: item.filename || '' });
   if (resp && resp.ok) {
-    try {
-      await chrome.downloads.cancel(item.id);
-      await chrome.downloads.erase({ id: item.id });
-    } catch (e) {}
+    try { await chrome.downloads.erase({ id: item.id }); } catch (e) {}
     chrome.action.setBadgeBackgroundColor({ color: '#1a7f37' });
     chrome.action.setBadgeText({ text: 'OK' });
     setTimeout(() => chrome.action.setBadgeText({ text: '' }), 2500);
+  } else {
+    try { chrome.downloads.download({ url: item.url, filename: item.filename || undefined }); } catch (e) {}
   }
 });
 

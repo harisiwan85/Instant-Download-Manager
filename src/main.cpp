@@ -233,7 +233,6 @@ static LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lPara
                 for (auto& line : util::split(text, '\n')) {
                     for (auto& tok : util::split(line, ' ')) if (!tok.empty()) parts.push_back(tok);
                 }
-                g_the_app->show_main_window();
                 g_the_app->handle_command_line(parts);
             }
             return TRUE;
@@ -1666,13 +1665,14 @@ int WINAPI wWinMain(HINSTANCE hInst, HINSTANCE, PWSTR lpCmdLine, int nCmdShow) {
         g_uitest.logf("UITEST start dir=%s", uitest_dir.c_str());
     }
 
-    if (pre.win_maximized) ShowWindow(hwnd, SW_SHOWMAXIMIZED);
+    bool url_start = !args.empty() && pre.tray_icon && uitest_dir.empty();
+    if (url_start) ShowWindow(hwnd, SW_HIDE);
+    else if (pre.win_maximized) ShowWindow(hwnd, SW_SHOWMAXIMIZED);
     else ShowWindow(hwnd, nCmdShow == SW_HIDE ? SW_SHOW : nCmdShow);
     if (minimized && pre.tray_icon) ShowWindow(hwnd, SW_HIDE);
     UpdateWindow(hwnd);
     if (!uitest_dir.empty()) {
     } else if (!args.empty()) {
-        if (!minimized) native_ui::bring_to_front(hwnd);
         app.handle_command_line(args);
     }
 

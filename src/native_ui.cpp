@@ -636,7 +636,7 @@ static LRESULT CALLBACK addurl_proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
 }
 
 void open_add_url(App& app) {
-    if (g_addurl) { SetForegroundWindow(g_addurl->hwnd); return; }
+    if (g_addurl) { bring_to_front(g_addurl->hwnd); return; }
     static bool reg = false;
     if (!reg) {
         WNDCLASSW wc{};
@@ -652,18 +652,30 @@ void open_add_url(App& app) {
     g_addurl_hist_pos = -1;
     AddUrlState* st = new AddUrlState();
     st->app = &app;
+    bool owner_visible = IsWindowVisible(app.hwnd) != 0;
     RECT rc{0, 0, 560, 115};
     DWORD style = WS_POPUP | WS_CAPTION | WS_SYSMENU | WS_VISIBLE;
     AdjustWindowRectEx(&rc, style, FALSE, WS_EX_DLGMODALFRAME);
     int w = rc.right - rc.left, h = rc.bottom - rc.top;
-    RECT mr{}; GetWindowRect(app.hwnd, &mr);
-    int x = mr.left + ((mr.right - mr.left) - w) / 2;
-    int y = mr.top + ((mr.bottom - mr.top) - h) / 2;
+    int x, y;
+    if (owner_visible) {
+        RECT mr{}; GetWindowRect(app.hwnd, &mr);
+        x = mr.left + ((mr.right - mr.left) - w) / 2;
+        y = mr.top + ((mr.bottom - mr.top) - h) / 2;
+    } else {
+        POINT pt{}; GetCursorPos(&pt);
+        HMONITOR mon = MonitorFromPoint(pt, MONITOR_DEFAULTTONEAREST);
+        MONITORINFO mi{}; mi.cbSize = sizeof(mi);
+        RECT wa{0, 0, GetSystemMetrics(SM_CXSCREEN), GetSystemMetrics(SM_CYSCREEN)};
+        if (mon && GetMonitorInfoW(mon, &mi)) wa = mi.rcWork;
+        x = wa.left + ((wa.right - wa.left) - w) / 2;
+        y = wa.top + ((wa.bottom - wa.top) - h) / 2;
+    }
     g_addurl = st;
-    HWND hwnd = CreateWindowExW(WS_EX_DLGMODALFRAME, L"IDMAddUrlDlg", W(T("Enter new address to download")).c_str(), style, x, y, w, h, app.hwnd, nullptr, inst(), st);
+    HWND hwnd = CreateWindowExW(WS_EX_DLGMODALFRAME, L"IDMAddUrlDlg", W(T("Enter new address to download")).c_str(), style, x, y, w, h, owner_visible ? app.hwnd : nullptr, nullptr, inst(), st);
     restyle_borders(hwnd);
     if (!hwnd) { g_addurl = nullptr; delete st; return; }
-    EnableWindow(app.hwnd, FALSE);
+    if (owner_visible) EnableWindow(app.hwnd, FALSE);
     bring_to_front(hwnd);
     SetFocus(st->url);
     SendMessageW(st->url, CB_SETEDITSEL, 0, MAKELPARAM(0, -1));

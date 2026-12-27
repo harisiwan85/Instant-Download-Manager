@@ -1640,7 +1640,9 @@ void App::handle_incoming_url(const std::string& url, const std::string& name) {
     if (!util::is_http_url(u)) return;
     std::string clean_name = name.substr(0, name.find_first_of("?#"));
     std::string ext = util::path_ext(clean_name);
-    if (ext.empty()) ext = util::path_ext(util::url_filename(u));
+    bool ext_from_url = false;
+    if (ext.empty()) { ext = util::path_ext(util::url_filename(u)); ext_from_url = !ext.empty(); }
+    if (ext_from_url && util::looks_like_domain_url(u)) return;
     if (!ext.empty() && !Model::file_type_allowed(settings, ext)) return;
     Download d;
     d.url = u;

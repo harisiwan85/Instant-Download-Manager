@@ -50,12 +50,16 @@ function isExcluded(ext) {
   return excluded.split(/[\s,]+/).map((x) => x.replace(/^\./, '').toLowerCase()).filter(Boolean).includes(ext);
 }
 
+const TLD_LIKE = new Set(('com net org edu gov mil int info biz name pro app dev io co ai id web site online store shop tech cloud xyz me tv us uk ca au de fr jp cn in sg my ru br nl eu asia mobi travel news blog page live link email design space world today life group team digital studio agency software systems solutions network media health finance money market watch video music photo host hosting domain website click wiki work zone top vip club art run chat fun help lol icu buzz monster quest rest cam win bid loan date review trade science party racing cricket fyi one two plus moe best new now so ee to cc').split(' '));
+
 function extOf(href) {
   try {
     const base = (new URL(href).pathname.split('/').pop() || '');
     const dot = base.lastIndexOf('.');
     if (dot <= 0 || dot === base.length - 1) return '';
-    return base.slice(dot + 1).toLowerCase();
+    const ext = base.slice(dot + 1).toLowerCase();
+    if (TLD_LIKE.has(ext)) return '';
+    return ext;
   } catch (e) { return ''; }
 }
 

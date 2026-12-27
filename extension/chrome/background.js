@@ -95,11 +95,15 @@ function extFromName(name) {
   return base.slice(dot + 1).toLowerCase();
 }
 
-function extFromUrl(url) {
+const TLD_LIKE = new Set(('com net org edu gov mil int info biz name pro app dev io co ai id web site online store shop tech cloud xyz me tv us uk ca au de fr jp cn in sg my ru br nl eu asia mobi travel news blog page live link email design space world today life group team digital studio agency software systems solutions network media health finance money market watch video music photo host hosting domain website click wiki work zone top vip club art run chat fun help lol icu buzz monster quest rest cam win bid loan date review trade science party racing cricket fyi one two plus moe best new now so ee to cc').split(' '));
+
+function extFromUrl(url, allowTld) {
   try {
     const u = new URL(url);
     if (!/^https?:$/i.test(u.protocol)) return '';
-    return extFromName(u.pathname);
+    const e = extFromName(u.pathname);
+    if (!allowTld && TLD_LIKE.has(e)) return '';
+    return e;
   } catch (e) { return ''; }
 }
 
@@ -256,7 +260,7 @@ function baseName(name) {
 }
 
 function itemExt(item) {
-  return extFromName(item.filename) || extFromUrl(item.url) || extFromMime(item.mime);
+  return extFromName(item.filename) || extFromUrl(item.url, true) || extFromMime(item.mime);
 }
 
 async function captureDownload(item, name, suggest) {

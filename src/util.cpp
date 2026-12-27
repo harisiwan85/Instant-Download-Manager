@@ -218,6 +218,22 @@ std::string url_path(const std::string& url) {
     size_t b = url.find_first_of("?#", a);
     return url.substr(a, b == std::string::npos ? std::string::npos : b - a);
 }
+
+bool looks_like_domain_url(const std::string& url) {
+    std::string path = url_path(url);
+    while (!path.empty() && path.back() == '/') path.pop_back();
+    auto slash = path.rfind('/');
+    std::string name = lower(url_decode(slash == std::string::npos ? path : path.substr(slash + 1)));
+    auto dot = name.rfind('.');
+    if (dot == std::string::npos || dot == 0) return false;
+    std::string ext = name.substr(dot + 1);
+    if (ext.empty()) return false;
+    static const char* tlds[] = {"com","net","org","edu","gov","mil","int","info","biz","name","pro","app","dev","io","co","ai","id","web","site","online","store","shop","tech","cloud","xyz","me","tv","us","uk","ca","au","de","fr","jp","cn","in","sg","my","ru","br","nl","eu","asia","mobi","travel","news","blog","page","live","link","email","design","space","world","today","life","group","team","digital","studio","agency","software","systems","solutions","network","media","health","finance","money","market","watch","video","music","photo","host","hosting","domain","website","website","email","click","shop","wiki","work","zone","top","vip","club","pro","art","run","chat","fun","help","host","lol","mom","dad","icu","buzz","monster","quest","rest","cam","tube","sex","porn","win","bid","loan","date","review","trade","science","party","racing","cricket","fyi","one","two","plus","moe","best","new","now","today","software","me","dev","so","ee","to","cc","tv"
+    };
+    for (auto* t : tlds) if (ext == t) return true;
+    return false;
+}
+
 std::string url_filename(const std::string& url) {
     std::string path = url_path(url);
     while (!path.empty() && path.back() == '/') path.pop_back();

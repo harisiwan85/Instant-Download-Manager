@@ -34,6 +34,7 @@ std::string url_scheme(const std::string& url);
 std::string url_host(const std::string& url);
 std::string url_path(const std::string& url);
 std::string url_filename(const std::string& url);
+bool looks_like_domain_url(const std::string& url);
 std::string resolve_url(const std::string& base, const std::string& rel);
 bool is_http_url(const std::string& s);
 bool looks_like_url(const std::string& s);

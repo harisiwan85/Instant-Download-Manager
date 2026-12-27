@@ -18,6 +18,7 @@ try { chrome.storage.onChanged.addListener(loadSettings); } catch (e) {}
 
 function refreshRules() {
   try {
+    if (!chrome.runtime || !chrome.runtime.id) { allowed = null; return; }
     chrome.runtime.sendMessage({ action: 'rules' }, (resp) => {
       if (chrome.runtime.lastError || !resp || !resp.ok) { allowed = null; return; }
       const set = new Set();
@@ -68,7 +69,14 @@ document.addEventListener('click', (e) => {
   const ext = extOf(href);
   if (!ext || !allowed || !allowed.has(ext)) return;
   if (isExcluded(ext)) return;
+  if (!chrome.runtime || !chrome.runtime.id) return;
   e.preventDefault();
   e.stopPropagation();
-  chrome.runtime.sendMessage({ action: 'download', url: href, referrer: location.href });
+  try {
+    chrome.runtime.sendMessage({ action: 'download', url: href, referrer: location.href }, (resp) => {
+      if (chrome.runtime.lastError || !resp || !resp.ok) window.location.href = href;
+    });
+  } catch (err) {
+    window.location.href = href;
+  }
 }, true);

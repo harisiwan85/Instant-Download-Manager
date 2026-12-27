@@ -21,6 +21,7 @@
 static const wchar_t* kWndClass = L"InstantDownloadManagerWnd";
 static const UINT WM_TRAYICON = WM_APP + 1;
 static const int IDI_APPICON = 101;
+static UINT g_taskbar_created_msg = 0;
 
 static HINSTANCE g_hInst = nullptr;
 static gdi::GdiWindow* g_main_win = nullptr;
@@ -68,9 +69,19 @@ void platform_set_dark_titlebar(HWND hwnd, bool dark) {
     DwmSetWindowAttribute(hwnd, 19, &v, sizeof(v));
 }
 
-void platform_tray_update(HWND hwnd, bool show) {
-    if (!hwnd) return;
-    if (show && !g_tray_shown) {
+static bool tray_icon_present(HWND hwnd) {
+    NOTIFYICONIDENTIFIER nii{};
+    nii.cbSize = sizeof(nii);
+    nii.hWnd = hwnd;
+    nii.uID = 1;
+    RECT r{};
+    return SUCCEEDED(Shell_NotifyIconGetRect(&nii, &r));
+}
+
+bool platform_tray_update(HWND hwnd, bool show) {
+    if (!hwnd) return false;
+    if (show) {
+        if (g_tray_shown && tray_icon_present(hwnd)) return true;
         NOTIFYICONDATAW nid{};
         nid.cbSize = sizeof(nid);
         nid.hWnd = hwnd;
@@ -79,8 +90,10 @@ void platform_tray_update(HWND hwnd, bool show) {
         nid.uCallbackMessage = WM_TRAYICON;
         nid.hIcon = g_tray_icon ? g_tray_icon : LoadIconW(GetModuleHandleW(nullptr), MAKEINTRESOURCEW(IDI_APPICON));
         wcscpy(nid.szTip, L"Instant Download Manager");
-        if (Shell_NotifyIconW(NIM_ADD, &nid)) g_tray_shown = true;
-    } else if (!show && g_tray_shown) {
+        g_tray_shown = Shell_NotifyIconW(NIM_ADD, &nid) != FALSE;
+        return g_tray_shown;
+    }
+    if (g_tray_shown) {
         NOTIFYICONDATAW nid{};
         nid.cbSize = sizeof(nid);
         nid.hWnd = hwnd;
@@ -88,6 +101,7 @@ void platform_tray_update(HWND hwnd, bool show) {
         Shell_NotifyIconW(NIM_DELETE, &nid);
         g_tray_shown = false;
     }
+    return false;
 }
 
 void platform_shutdown_pc() {
@@ -171,10 +185,15 @@ static DropTarget* g_drop_target = nullptr;
 
 static LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
     gdi::GdiWindow* uw = gdi::WindowFromHwnd(hwnd);
+    if (g_taskbar_created_msg && msg == g_taskbar_created_msg) {
+        g_tray_shown = false;
+        if (g_the_app && g_the_app->settings.tray_icon) platform_tray_update(hwnd, true);
+        return 0;
+    }
     if (msg == WM_SIZE) {
         if (uw) gdi::HandleMessage(uw, hwnd, msg, wParam, lParam);
         if (wParam == SIZE_MINIMIZED && g_the_app && g_the_app->settings.minimize_to_tray && g_the_app->settings.tray_icon) {
-            ShowWindow(hwnd, SW_HIDE);
+            if (platform_tray_update(hwnd, true)) ShowWindow(hwnd, SW_HIDE);
         }
         return 0;
     }
@@ -1508,6 +1527,7 @@ static void enable_dpi_awareness() {
 
 int WINAPI wWinMain(HINSTANCE hInst, HINSTANCE, PWSTR lpCmdLine, int nCmdShow) {
     enable_dpi_awareness();
+    g_taskbar_created_msg = RegisterWindowMessageW(L"TaskbarCreated");
     CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
     OleInitialize(nullptr);
 

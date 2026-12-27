@@ -1214,6 +1214,7 @@ static void opt_read(OptState* st) {
             s.close_to_tray = get_check(GetDlgItem(st->page, 209));
             s.tray_icon = get_check(GetDlgItem(st->page, 210));
             if (s.tray_icon) s.close_to_tray = true;
+            else s.close_to_tray = false;
             s.tray_panel = get_check(GetDlgItem(st->page, 211));
             s.crash_send = get_check(GetDlgItem(st->page, 212));
             {
@@ -1683,6 +1684,9 @@ static LRESULT CALLBACK opt_proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
                     if (get_check(GetDlgItem(st->page, 210))) {
                         SendMessageW(GetDlgItem(st->page, 209), BM_SETCHECK, BST_CHECKED, 0);
                         st->s.close_to_tray = true;
+                    } else {
+                        SendMessageW(GetDlgItem(st->page, 209), BM_SETCHECK, BST_UNCHECKED, 0);
+                        st->s.close_to_tray = false;
                     }
                     return 0;
                 }

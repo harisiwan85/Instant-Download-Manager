@@ -403,6 +403,6 @@ struct App {
 };
 
 extern App* g_app;
-void platform_tray_update(HWND hwnd, bool show);
+bool platform_tray_update(HWND hwnd, bool show);
 void platform_set_dark_titlebar(HWND hwnd, bool dark);
 void platform_shutdown_pc();

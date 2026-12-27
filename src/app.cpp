@@ -109,8 +109,10 @@ void App::quit() {
 
 void App::on_close_requested() {
     if ((settings.close_to_tray || settings.tray_icon) && !force_quit) {
-        ShowWindow(hwnd, SW_HIDE);
-        return;
+        if (settings.tray_icon && platform_tray_update(hwnd, true)) {
+            ShowWindow(hwnd, SW_HIDE);
+            return;
+        }
     }
     quit();
 }

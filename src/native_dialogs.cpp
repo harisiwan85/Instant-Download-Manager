@@ -72,7 +72,7 @@ static void NCenter(HWND dlg, HWND owner, int w, int h) {
 
 static LRESULT CALLBACK NDlgBase(HWND, UINT, WPARAM, LPARAM);
 
-static HWND CreateNDlg(const wchar_t* cls, const wchar_t* title, HWND owner, int cw, int ch, WNDPROC proc, void* param) {
+static HWND CreateNDlg(const wchar_t* cls, const wchar_t* title, HWND owner, int cw, int ch, WNDPROC proc, void* param, DWORD extra_ex = 0) {
     static std::vector<std::wstring> regs;
     if (std::find(regs.begin(), regs.end(), std::wstring(cls)) == regs.end()) {
         WNDCLASSW wc{};
@@ -85,8 +85,9 @@ static HWND CreateNDlg(const wchar_t* cls, const wchar_t* title, HWND owner, int
         regs.push_back(cls);
     }
     DWORD style = WS_POPUP | WS_CAPTION | WS_SYSMENU | WS_VISIBLE;
+    DWORD ex = WS_EX_DLGMODALFRAME | extra_ex;
     RECT rc{0, 0, cw, ch};
-    AdjustWindowRectEx(&rc, style, FALSE, WS_EX_DLGMODALFRAME);
+    AdjustWindowRectEx(&rc, style, FALSE, ex);
     int w = rc.right - rc.left, h = rc.bottom - rc.top;
     RECT mr{};
     if (owner) GetWindowRect(owner, &mr);
@@ -94,10 +95,16 @@ static HWND CreateNDlg(const wchar_t* cls, const wchar_t* title, HWND owner, int
     int x = mr.left + ((mr.right - mr.left) - w) / 2;
     int y = mr.top + ((mr.bottom - mr.top) - h) / 2;
     mark_owner_visibility(owner);
-    HWND hwnd = CreateWindowExW(WS_EX_DLGMODALFRAME, cls, title, style, x, y, w, h, owner, nullptr, NInst(), param);
+    HWND hwnd = CreateWindowExW(ex, cls, title, style, x, y, w, h, owner, nullptr, NInst(), param);
     if (!hwnd) return nullptr;
+    HICON app_ic = LoadIconW(NInst(), MAKEINTRESOURCEW(101));
+    if (app_ic) {
+        SendMessageW(hwnd, WM_SETICON, ICON_BIG, (LPARAM)app_ic);
+        SendMessageW(hwnd, WM_SETICON, ICON_SMALL, (LPARAM)app_ic);
+    }
     if (owner) EnableWindow(owner, FALSE);
     bring_to_front(hwnd);
+    if (extra_ex & WS_EX_TOPMOST) SetWindowPos(hwnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
     if (NFont()) {
         EnumChildWindows(hwnd, [](HWND c, LPARAM) -> BOOL { SendMessageW(c, WM_SETFONT, (WPARAM)NFont(), TRUE); return TRUE; }, 0);
     }
@@ -785,7 +792,7 @@ void open_file_info(App& app) {
     FiState* st = new FiState();
     st->app = &app;
     g_fi = st;
-    HWND h = CreateNDlg(L"IDMFiDlg", NW(T("Download File Info")).c_str(), app.hwnd, 570, 261, fi_proc, st);
+    HWND h = CreateNDlg(L"IDMFiDlg", NW(T("Download File Info")).c_str(), app.hwnd, 570, 261, fi_proc, st, WS_EX_APPWINDOW | WS_EX_TOPMOST);
     if (!h) { g_fi = nullptr; delete st; }
 }
 

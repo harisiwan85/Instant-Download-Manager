@@ -1634,13 +1634,31 @@ void App::draw_context_menu() {
 }
 
 void App::handle_incoming_url(const std::string& url, const std::string& name) {
+    std::string u = util::trim(url);
+    if (!util::is_http_url(u)) return;
     std::string clean_name = name.substr(0, name.find_first_of("?#"));
     std::string ext = util::path_ext(clean_name);
-    if (ext.empty()) ext = util::path_ext(util::url_filename(url));
+    if (ext.empty()) ext = util::path_ext(util::url_filename(u));
     if (!ext.empty() && !Model::file_type_allowed(settings, ext)) return;
-    add_suggested_name = name;
-    add_suggested_url = url;
-    cmd_add_url(url);
+    Download d;
+    d.url = u;
+    d.login = resolve_login_user(u);
+    d.password = resolve_login_pass(u);
+    d.file_name = util::sanitize_filename(util::url_filename(u));
+    bool name_suggested = false;
+    if (!name.empty()) {
+        std::string sn = util::sanitize_filename(name);
+        if (!sn.empty()) { d.file_name = sn; name_suggested = true; }
+    }
+    if (d.file_name.empty()) d.file_name = T("download");
+    d.category = Model::category_for_file(settings, d.file_name);
+    d.save_dir = Model::category_dir(settings, d.category);
+    d.conn_wanted = std::max(1, std::min(settings.connections, settings.allow_more_than_32 ? 64 : 32));
+    d.status = (int)DStatus::Queued;
+    d.added_at = time(nullptr);
+    d.show_complete_dialog = settings.show_complete_dialog;
+    add_history(u);
+    cmd_probe_start(d, name_suggested);
 }
 
 void App::handle_command_line(const std::vector<std::string>& args) {

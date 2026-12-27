@@ -125,7 +125,12 @@ static bool forward_to_app(const std::string& url, const std::string& filename) 
     std::wstring app = exe_dir() + L"\\InstantDownloadManager.exe";
     if (GetFileAttributesW(app.c_str()) == INVALID_FILE_ATTRIBUTES) return false;
     std::wstring wurl = wide(url);
-    std::wstring cmd = L"\"" + app + L"\" \"" + wurl + L"\"";
+    std::wstring cmd = L"\"" + app + L"\" --incoming \"" + wurl + L"\"";
+    if (!filename.empty()) {
+        std::string safe = filename;
+        for (char& c : safe) if (c == '"' || c == '\r' || c == '\n') c = ' ';
+        cmd += L" --incoming-name \"" + wide(safe) + L"\"";
+    }
     STARTUPINFOW si{};
     si.cb = sizeof(si);
     PROCESS_INFORMATION pi{};

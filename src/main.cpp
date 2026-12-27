@@ -1608,6 +1608,8 @@ int WINAPI wWinMain(HINSTANCE hInst, HINSTANCE, PWSTR lpCmdLine, int nCmdShow) {
     int argc = 0;
     LPWSTR* argv = CommandLineToArgvW(GetCommandLineW(), &argc);
     std::vector<std::string> args;
+    std::vector<std::string> incoming;
+    std::string incoming_name;
     bool minimized = false;
     std::string uitest_dir;
     std::string functest_dir;
@@ -1615,6 +1617,8 @@ int WINAPI wWinMain(HINSTANCE hInst, HINSTANCE, PWSTR lpCmdLine, int nCmdShow) {
     for (int i = 1; i < argc; i++) {
         std::string a = util::utf8(argv[i]);
         if (a == "--minimized") minimized = true;
+        else if (a == "--incoming" && i + 1 < argc) incoming.push_back(util::utf8(argv[++i]));
+        else if (a == "--incoming-name" && i + 1 < argc) incoming_name = util::utf8(argv[++i]);
         else if (a == "--uitest" && i + 1 < argc) uitest_dir = util::utf8(argv[++i]);
         else if (a == "--functest" && i + 1 < argc) { functest_dir = util::utf8(argv[++i]); functest_mode = 1; }
         else if (a == "--functest-pause" && i + 1 < argc) { functest_dir = util::utf8(argv[++i]); functest_mode = 2; }
@@ -1672,13 +1676,15 @@ int WINAPI wWinMain(HINSTANCE hInst, HINSTANCE, PWSTR lpCmdLine, int nCmdShow) {
         g_uitest.logf("UITEST start dir=%s", uitest_dir.c_str());
     }
 
-    bool url_start = !args.empty() && pre.tray_icon && uitest_dir.empty();
+    bool url_start = (!args.empty() || !incoming.empty()) && pre.tray_icon && uitest_dir.empty();
     if (url_start) ShowWindow(hwnd, SW_HIDE);
     else if (pre.win_maximized) ShowWindow(hwnd, SW_SHOWMAXIMIZED);
     else ShowWindow(hwnd, nCmdShow == SW_HIDE ? SW_SHOW : nCmdShow);
     if (minimized && pre.tray_icon) ShowWindow(hwnd, SW_HIDE);
     UpdateWindow(hwnd);
     if (!uitest_dir.empty()) {
+    } else if (!incoming.empty()) {
+        for (size_t i = 0; i < incoming.size(); i++) app.handle_incoming_url(incoming[i], i == 0 ? incoming_name : "");
     } else if (!args.empty()) {
         app.handle_command_line(args);
     }

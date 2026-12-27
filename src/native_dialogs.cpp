@@ -329,7 +329,15 @@ static LRESULT CALLBACK prop_proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
                 return 0;
             }
             if (id == 301 && d) { DestroyWindow(hwnd); util::open_file(d->final_path()); return 0; }
-            if (id == 302 && d) { util::open_folder(st->moved_dir.empty() ? d->save_dir : st->moved_dir); return 0; }
+            if (id == 302 && d) {
+                if (st->moved_dir.empty()) app->reveal_download(*d);
+                else {
+                    std::string p = util::path_join(st->moved_dir, d->file_name);
+                    if (util::file_exists(p)) util::reveal_in_explorer(p);
+                    else util::open_folder(st->moved_dir);
+                }
+                return 0;
+            }
             if (id == 303 && d) { util::clipboard_set(d->url); return 0; }
             if (id == 304 && d) { if (d->status == (int)DStatus::Complete) util::open_file(d->final_path()); return 0; }
             return 0;

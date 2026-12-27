@@ -431,7 +431,7 @@ void App::tick_events() {
                 for (auto& pw : progress_wins) {
                     if (pw.id == e.id) {
                         if (pw.on_complete == 1) util::open_file(d.final_path());
-                        else if (pw.on_complete == 2) util::open_folder(d.final_path());
+                        else if (pw.on_complete == 2) reveal_download(d);
                         else if (pw.on_complete == 3) quit();
                     }
                 }
@@ -1496,7 +1496,7 @@ void App::draw_preview(float x, float y, float w, float h) {
     gdi::SetScreenPos(GdiPoint(px, by));
     if (Theme::Button(T("Open"), GdiPoint(78, 30), false, d->status != (int)DStatus::Complete)) util::open_file(d->final_path());
     gdi::SetScreenPos(GdiPoint(px + 86, by));
-    if (Theme::Button(T("Folder"), GdiPoint(78, 30))) util::open_folder(d->save_dir);
+    if (Theme::Button(T("Folder"), GdiPoint(78, 30))) reveal_download(*d);
     gdi::SetScreenPos(GdiPoint(px + 172, by));
     if (Theme::Button(T("Details"), GdiPoint(84, 30))) cmd_properties(d->id);
 }
@@ -1571,7 +1571,7 @@ void App::draw_toasts(float w, float bottom) {
             gdi::SetScreenPos(GdiPoint(btn_right - 80.0f, btn_y));
             if (Theme::Button(T("Folder"), GdiPoint(80, btn_h))) {
                 Download d;
-                if (engine.get(t.id, d)) util::open_folder(d.save_dir);
+                if (engine.get(t.id, d)) reveal_download(d);
             }
             gdi::SetScreenPos(GdiPoint(btn_right - 80.0f - 8.0f - 72.0f, btn_y));
             if (Theme::Button(T("Open"), GdiPoint(72, btn_h))) {

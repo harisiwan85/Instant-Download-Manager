@@ -460,11 +460,16 @@ bool open_folder(const std::string& path) {
     return (INT_PTR)ShellExecuteW(nullptr, L"explore", wide(dir).c_str(), nullptr, nullptr, SW_SHOWNORMAL) > 32;
 }
 bool reveal_in_explorer(const std::string& path) {
+    if (dir_exists(path)) return open_folder(path);
+    if (!file_exists(path)) return open_folder(path);
     PIDLIST_ABSOLUTE pidl = ILCreateFromPathW(wide(path).c_str());
-    if (!pidl) return open_folder(path);
-    HRESULT hr = SHOpenFolderAndSelectItems(pidl, 0, nullptr, 0);
-    ILFree(pidl);
-    return SUCCEEDED(hr);
+    if (pidl) {
+        HRESULT hr = SHOpenFolderAndSelectItems(pidl, 0, nullptr, 0);
+        ILFree(pidl);
+        if (SUCCEEDED(hr)) return true;
+    }
+    std::wstring args = L"/select,\"" + wide(path) + L"\"";
+    return (INT_PTR)ShellExecuteW(nullptr, L"open", L"explorer.exe", args.c_str(), nullptr, SW_SHOWNORMAL) > 32;
 }
 bool delete_to_recycle_bin(const std::string& path) {
     std::wstring w = wide(path);

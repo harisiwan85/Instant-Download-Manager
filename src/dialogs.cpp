@@ -758,17 +758,25 @@ void App::cmd_open_selected() {
     }
 }
 
+void App::reveal_download(const Download& d) {
+    if (d.is_torrent) {
+        std::string p = torrent_output_path(d);
+        if (util::file_exists(p) || util::dir_exists(p)) { util::reveal_in_explorer(p); return; }
+        util::open_folder(d.save_dir);
+        return;
+    }
+    std::string p = d.final_path();
+    if (util::file_exists(p)) { util::reveal_in_explorer(p); return; }
+    std::string part = d.part_path();
+    if (util::file_exists(part)) { util::reveal_in_explorer(part); return; }
+    util::open_folder(d.save_dir);
+}
+
 void App::cmd_open_folder_selected() {
     for (auto id : target_ids()) {
         const Download* d = find_item(id);
         if (!d) continue;
-        if (d->is_torrent) {
-            std::string p = torrent_output_path(*d);
-            if (util::dir_exists(p)) util::open_folder(p);
-            else util::open_folder(d->save_dir);
-            return;
-        }
-        util::open_folder(d->save_dir);
+        reveal_download(*d);
         return;
     }
 }
@@ -1882,7 +1890,7 @@ void App::draw_properties() {
     gdi::SetPos(GdiPoint(20, 600 - 44));
     if (Theme::Button(T("Open file"), GdiPoint(90, 30), false, d->status != (int)DStatus::Complete)) util::open_file(d->final_path());
     gdi::SameRow();
-    if (Theme::Button(T("Open folder"), GdiPoint(100, 30))) util::open_folder(d->save_dir);
+    if (Theme::Button(T("Open folder"), GdiPoint(100, 30))) reveal_download(*d);
     gdi::SameRow();
     if (Theme::Button(T("Copy URL"), GdiPoint(90, 30))) util::clipboard_set(d->url);
     gdi::SetPos(GdiPoint(ww - 20 - 80, 600 - 44));
@@ -3409,7 +3417,7 @@ void App::draw_complete_notice(CompleteNotice& n, const Download& d) {
     }
     gdi::SameRow();
     if (Theme::Button(T("Open folder"), GdiPoint(120, 32))) {
-        util::reveal_in_explorer(d.final_path());
+        reveal_download(d);
         finish_complete_notice(n.id);
         return;
     }

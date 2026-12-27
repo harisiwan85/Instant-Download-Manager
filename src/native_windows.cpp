@@ -806,7 +806,7 @@ static LRESULT CALLBACK cw_proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
             };
             if (id == 901 && ok) { util::open_file(d.final_path()); finish(); return 0; }
             if (id == 902 && ok) { util::open_with(d.final_path()); finish(); return 0; }
-            if (id == 903 && ok) { util::open_folder(d.save_dir); finish(); return 0; }
+            if (id == 903 && ok) { app->reveal_download(d); finish(); return 0; }
             if (id == 904) {
                 HMENU m = CreatePopupMenu();
                 AppendMenuW(m, MF_STRING, 905, W2(T("For 30 minutes")).c_str());

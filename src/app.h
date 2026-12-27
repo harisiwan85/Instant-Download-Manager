@@ -284,6 +284,7 @@ struct App {
     void torrent_set_priority_node(int node, int prio);
     int torrent_node_state(int node); // 0 none, 1 some, 2 all
     std::string torrent_output_path(const Download& d) const;
+    void reveal_download(const Download& d);
     void cmd_batch();
     void cmd_batch_clipboard();
     void cmd_grabber(const std::string& url = "", const std::string& source = "");

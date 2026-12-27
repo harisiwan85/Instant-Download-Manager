@@ -76,12 +76,14 @@ async function getSettings() {
   return chrome.storage.local.get({ enabled: true, bypassKey: 'Alt', captureOpened: false, excluded: '' });
 }
 
-function isExcluded(url, excluded) {
+function isExcluded(url, excluded, ext) {
   if (!excluded) return false;
+  const list = excluded.split(/[\s,]+/).map((x) => x.replace(/^\./, '').toLowerCase()).filter(Boolean);
+  if (ext && list.includes(String(ext).toLowerCase())) return true;
   let path = url;
   try { path = new URL(url).pathname; } catch (e) {}
-  const ext = (path.split('.').pop() || '').toLowerCase();
-  return excluded.split(/[\s,]+/).map((x) => x.replace(/^\./, '').toLowerCase()).filter(Boolean).includes(ext);
+  const uext = (path.split('.').pop() || '').toLowerCase();
+  return list.includes(uext);
 }
 
 function extFromName(name) {
@@ -236,25 +238,69 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   }
 });
 
-chrome.downloads.onCreated.addListener(async (item) => {
-  const s = await getSettings();
-  if (!s.enabled) return;
-  if (!item.url || !/^https?:/i.test(item.url)) return;
-  if (item.byExtensionId === chrome.runtime.id) return;
-  if (isExcluded(item.url, s.excluded)) return;
-  const ext = extFromName(item.filename) || extFromUrl(item.url) || extFromMime(item.mime);
-  if (!(await isTypeAllowed(ext))) return;
+const handledIds = new Map();
+
+function markHandled(id) {
+  handledIds.set(id, Date.now());
+  if (handledIds.size > 500) {
+    const cutoff = Date.now() - 60000;
+    for (const [k, ts] of handledIds) if (ts < cutoff) handledIds.delete(k);
+  }
+}
+
+function baseName(name) {
+  if (!name) return '';
+  const s = String(name);
+  const i = Math.max(s.lastIndexOf('/'), s.lastIndexOf('\\'));
+  return i >= 0 ? s.slice(i + 1) : s;
+}
+
+function itemExt(item) {
+  return extFromName(item.filename) || extFromUrl(item.url) || extFromMime(item.mime);
+}
+
+async function captureDownload(item, name, suggest) {
+  if (handledIds.has(item.id)) { if (suggest) { try { suggest(); } catch (e) {} } return; }
+  markHandled(item.id);
   try { await chrome.downloads.cancel(item.id); } catch (e) {}
-  const name = extFromName(item.filename) ? item.filename : '';
-  const resp = await sendNative({ action: 'download', url: item.url, referrer: item.referrer || '', filename: name });
+  if (suggest) { try { suggest(); } catch (e) {} }
+  const resp = await sendNative({ action: 'download', url: item.url, referrer: item.referrer || '', filename: name || '' });
   if (resp && resp.ok) {
     try { await chrome.downloads.erase({ id: item.id }); } catch (e) {}
     chrome.action.setBadgeBackgroundColor({ color: '#1a7f37' });
     chrome.action.setBadgeText({ text: 'OK' });
     setTimeout(() => chrome.action.setBadgeText({ text: '' }), 2500);
   } else {
-    try { chrome.downloads.download({ url: item.url, filename: item.filename || undefined }); } catch (e) {}
+    try { chrome.downloads.download({ url: item.url, filename: baseName(item.filename) || undefined }); } catch (e) {}
   }
+}
+
+chrome.downloads.onCreated.addListener(async (item) => {
+  const s = await getSettings();
+  if (!s.enabled) return;
+  if (!item.url || !/^https?:/i.test(item.url)) return;
+  if (item.byExtensionId === chrome.runtime.id) return;
+  const ext = itemExt(item);
+  if (isExcluded(item.url, s.excluded, ext)) return;
+  if (!ext) return;
+  if (!(await isTypeAllowed(ext))) return;
+  await captureDownload(item, extFromName(item.filename) ? baseName(item.filename) : '');
+});
+
+chrome.downloads.onDeterminingFilename.addListener((item, suggest) => {
+  if (handledIds.has(item.id)) { suggest(); return; }
+  if (!item.url || !/^https?:/i.test(item.url)) { suggest(); return; }
+  if (item.byExtensionId === chrome.runtime.id) { suggest(); return; }
+  const ext = itemExt(item);
+  if (!ext) { suggest(); return; }
+  (async () => {
+    const s = await getSettings();
+    if (!s.enabled || isExcluded(item.url, s.excluded, ext)) { suggest(); return; }
+    if (!(await isTypeAllowed(ext))) { suggest(); return; }
+    const name = extFromName(item.filename) ? baseName(item.filename) : '';
+    await captureDownload(item, name, suggest);
+  })();
+  return true;
 });
 
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {

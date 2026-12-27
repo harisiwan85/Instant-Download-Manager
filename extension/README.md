@@ -35,11 +35,15 @@ Instant Download Manager:
   Anything else (for example a `.png` image) is left to the browser and never opens the app.
 - Download links are intercepted before the browser starts downloading them (a content
   script cancels clicks on links to downloadable files), so the browser's own download
-  manager never shows them. Downloads that still reach `chrome.downloads.onCreated` (for
-  example `Content-Disposition` responses) are cancelled immediately and handed over as well.
-- Instant Download Manager shows only its Add URL dialog on top of other windows (the main
-  window stays hidden in the tray), with the address filled in; the progress window and the
-  Download complete window appear on their own without opening the main window.
+  manager never shows them. Downloads that still reach `chrome.downloads` (for example
+  `Content-Disposition` responses, links without an extension in the URL, or Google Drive
+  files) are cancelled and handed over as well: when the file name is only known from the
+  response headers, the extension waits for `onDeterminingFilename` and checks the real
+  file name against the enabled file types before cancelling.
+- Instant Download Manager opens its Download File Info dialog directly on top of other
+  windows (the main window stays hidden in the tray) with the address, file name, size and
+  category filled in; the progress window and the Download complete window then appear on
+  their own without opening the main window.
 - Right-click a link, video, audio or image: **Download with Instant Download Manager**.
 - Videos and audio on pages get a small **Download video** / **Download audio** button over
   their top-right corner when you hover them (including inside iframes); clicking it hands the

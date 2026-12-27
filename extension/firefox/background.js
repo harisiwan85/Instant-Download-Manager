@@ -101,6 +101,87 @@ function extFromUrl(url) {
   } catch (e) { return ''; }
 }
 
+const MIME_EXT = {
+  'application/pdf': 'pdf',
+  'application/epub+zip': 'epub',
+  'application/x-mobipocket-ebook': 'mobi',
+  'application/zip': 'zip',
+  'application/x-zip-compressed': 'zip',
+  'application/x-rar-compressed': 'rar',
+  'application/vnd.rar': 'rar',
+  'application/x-7z-compressed': '7z',
+  'application/x-tar': 'tar',
+  'application/gzip': 'gz',
+  'application/x-gzip': 'gz',
+  'application/x-bzip2': 'bz2',
+  'application/x-xz': 'xz',
+  'application/zstd': 'zst',
+  'application/vnd.ms-cab-compressed': 'cab',
+  'application/x-iso9660-image': 'iso',
+  'application/msword': 'doc',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document': 'docx',
+  'application/vnd.ms-excel': 'xls',
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': 'xlsx',
+  'application/vnd.ms-powerpoint': 'ppt',
+  'application/vnd.openxmlformats-officedocument.presentationml.presentation': 'pptx',
+  'application/rtf': 'rtf',
+  'text/rtf': 'rtf',
+  'application/vnd.oasis.opendocument.text': 'odt',
+  'application/vnd.oasis.opendocument.spreadsheet': 'ods',
+  'application/vnd.oasis.opendocument.presentation': 'odp',
+  'text/csv': 'csv',
+  'text/plain': 'txt',
+  'text/markdown': 'md',
+  'application/json': 'json',
+  'application/xml': 'xml',
+  'text/xml': 'xml',
+  'application/x-msdownload': 'exe',
+  'application/vnd.microsoft.portable-executable': 'exe',
+  'application/x-msi': 'msi',
+  'application/vnd.android.package-archive': 'apk',
+  'application/java-archive': 'jar',
+  'application/x-debian-package': 'deb',
+  'application/x-rpm': 'rpm',
+  'application/x-apple-diskimage': 'dmg',
+  'application/x-bittorrent': 'torrent',
+  'audio/mpeg': 'mp3',
+  'audio/mp3': 'mp3',
+  'audio/wav': 'wav',
+  'audio/x-wav': 'wav',
+  'audio/flac': 'flac',
+  'audio/x-flac': 'flac',
+  'audio/aac': 'aac',
+  'audio/ogg': 'ogg',
+  'audio/webm': 'webm',
+  'audio/mp4': 'm4a',
+  'audio/x-m4a': 'm4a',
+  'audio/opus': 'opus',
+  'audio/midi': 'mid',
+  'audio/x-midi': 'mid',
+  'audio/aiff': 'aiff',
+  'video/mp4': 'mp4',
+  'video/x-matroska': 'mkv',
+  'video/x-msvideo': 'avi',
+  'video/quicktime': 'mov',
+  'video/x-ms-wmv': 'wmv',
+  'video/x-flv': 'flv',
+  'video/webm': 'webm',
+  'video/x-m4v': 'm4v',
+  'video/mpeg': 'mpeg',
+  'video/3gpp': '3gp',
+  'video/mp2t': 'ts',
+};
+
+function extFromMime(mime) {
+  if (!mime) return '';
+  const m = String(mime).split(';')[0].trim().toLowerCase();
+  if (MIME_EXT[m]) return MIME_EXT[m];
+  if (m === 'application/octet-stream') return '';
+  const sub = m.split('/')[1] || '';
+  if (/^(video|audio)\//.test(m) && sub) return sub.replace(/^x-/, '');
+  return '';
+}
+
 let rulesCache = { ts: 0, set: null };
 
 async function getAllowedTypes() {
@@ -161,10 +242,11 @@ chrome.downloads.onCreated.addListener(async (item) => {
   if (!item.url || !/^https?:/i.test(item.url)) return;
   if (item.byExtensionId === chrome.runtime.id) return;
   if (isExcluded(item.url, s.excluded)) return;
-  const ext = extFromName(item.filename) || extFromUrl(item.url);
+  const ext = extFromName(item.filename) || extFromUrl(item.url) || extFromMime(item.mime);
   if (!(await isTypeAllowed(ext))) return;
   try { await chrome.downloads.cancel(item.id); } catch (e) {}
-  const resp = await sendNative({ action: 'download', url: item.url, referrer: item.referrer || '', filename: item.filename || '' });
+  const name = extFromName(item.filename) ? item.filename : '';
+  const resp = await sendNative({ action: 'download', url: item.url, referrer: item.referrer || '', filename: name });
   if (resp && resp.ok) {
     try { await chrome.downloads.erase({ id: item.id }); } catch (e) {}
     chrome.action.setBadgeBackgroundColor({ color: '#1a7f37' });

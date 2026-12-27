@@ -1648,7 +1648,7 @@ void App::handle_incoming_url(const std::string& url, const std::string& name) {
     bool name_suggested = false;
     if (!name.empty()) {
         std::string sn = util::sanitize_filename(name);
-        if (!sn.empty()) { d.file_name = sn; name_suggested = true; }
+        if (!sn.empty() && !util::path_ext(sn).empty()) { d.file_name = sn; name_suggested = true; }
     }
     if (d.file_name.empty()) d.file_name = T("download");
     d.category = Model::category_for_file(settings, d.file_name);

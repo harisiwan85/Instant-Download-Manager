@@ -461,7 +461,7 @@ struct FiState {
     std::string cat_sig;
     std::string probed_url;
     std::string icon_name;
-    std::string last_url, last_name, last_dir, last_desc;
+    std::string last_url, last_name, last_dir, last_desc, last_cat;
     bool syncing = false;
 };
 static FiState* g_fi = nullptr;
@@ -547,6 +547,15 @@ static void fi_refresh(FiState* st) {
     std::string sig;
     for (auto& c : fi_categories(app->settings)) sig += c + "|";
     if (sig != st->cat_sig) fi_fill_categories(st);
+    if (app->fi.category != st->last_cat) {
+        st->last_cat = app->fi.category;
+        auto cats = fi_categories(app->settings);
+        int sel = 0;
+        for (int i = 0; i < (int)cats.size(); i++) if (cats[i] == app->fi.category) sel = i;
+        st->syncing = true;
+        SendMessageW(st->cat, CB_SETCURSEL, sel, 0);
+        st->syncing = false;
+    }
     if (st->icon_name != app->fi.file_name) {
         st->icon_name = app->fi.file_name;
         fi_set_icon(st->icon, app->fi.file_name);
@@ -639,6 +648,7 @@ static LRESULT CALLBACK fi_proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
             st->last_name = app->fi.file_name;
             st->last_dir = app->fi.save_dir;
             st->last_desc = app->fi.description;
+            st->last_cat = app->fi.category;
             fi_set_icon(st->icon, app->fi.file_name);
             fi_fill_categories(st);
             st->syncing = false;
@@ -691,6 +701,7 @@ static LRESULT CALLBACK fi_proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
                 int sel = NComboSel(st->cat);
                 if (sel >= 0 && sel < (int)cats.size()) {
                     app->fi.category = cats[sel];
+                    st->last_cat = app->fi.category;
                     app->fi_cat_edited = true;
                     if (!app->fi_dir_edited) {
                         app->fi.save_dir = Model::category_dir(app->settings, app->fi.category);

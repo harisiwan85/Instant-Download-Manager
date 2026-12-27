@@ -68,6 +68,7 @@ FontSet save_fonts();
 void restore_fonts(const FontSet& f);
 
 IconTex* icon(const std::string& name);
+IconTex* file_icon(const std::string& filename);
 GdiImage app_icon_tex();
 void load_app_icon();
 void set_device(void* dev);
@@ -91,6 +92,7 @@ void SectionTitle(const char* text);
 void Tooltip(const char* text);
 void DrawIcon(GdiImage tex, GdiPoint pos, float size, GdiColor tint = GDI_RGBA_WHITE);
 void DrawIcon(const char* name, GdiPoint pos, float size, GdiColor tint = GDI_RGBA_WHITE);
+void DrawFileIcon(const std::string& filename, GdiPoint pos, float size, GdiColor tint = GDI_RGBA_WHITE);
 GdiPoint MeasureText(GdiFont* font, const char* text);
 std::string Ellipsize(GdiFont* font, const std::string& text, float max_w);
 void PushInputStyle(bool focused = false);

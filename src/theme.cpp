@@ -6,6 +6,9 @@
 #include <vector>
 #include <algorithm>
 #include <cmath>
+#include <shellapi.h>
+#include <shlobj.h>
+#include <commoncontrols.h>
 
 namespace Theme {
 
@@ -37,6 +40,7 @@ void restore_fonts(const FontSet& f) {
 }
 
 static std::unordered_map<std::string, IconTex> g_icons;
+static std::unordered_map<std::string, IconTex> g_file_icons;
 static IconTex g_app_icon;
 
 static GdiColor rgb(int r, int g, int b, int a = 255) { return GDI_RGBA(r, g, b, a); }
@@ -337,6 +341,8 @@ void apply_style() {
 void shutdown() {
     for (auto& kv : g_icons) { if (kv.second.tex) gdi::FreeImage(kv.second.tex); kv.second.tex = nullptr; }
     g_icons.clear();
+    for (auto& kv : g_file_icons) { if (kv.second.tex) gdi::FreeImage(kv.second.tex); kv.second.tex = nullptr; }
+    g_file_icons.clear();
     if (g_app_icon.tex) { gdi::FreeImage(g_app_icon.tex); g_app_icon.tex = nullptr; }
     destroy_fonts();
 }
@@ -360,6 +366,38 @@ IconTex* icon(const std::string& name) {
     if (!t.tex) t = load_icon_named(name + "-24");
     if (!t.tex) t = load_icon_named(name + "-32");
     auto res = g_icons.emplace(name, t);
+    return res.first->second.tex ? &res.first->second : nullptr;
+}
+
+static HICON shell_icon_for(const std::string& probe) {
+    static const GUID kIID_IImageList = {0x46eb5926, 0x582e, 0x4017, {0x9f, 0xdf, 0xe8, 0x99, 0x8d, 0xaa, 0x09, 0x50}};
+    SHFILEINFOW sfi{};
+    if (!SHGetFileInfoW(util::wide(probe).c_str(), FILE_ATTRIBUTE_NORMAL, &sfi, sizeof(sfi), SHGFI_SYSICONINDEX | SHGFI_USEFILEATTRIBUTES)) return nullptr;
+    IImageList* iml = nullptr;
+    if (SUCCEEDED(SHGetImageList(SHIL_EXTRALARGE, kIID_IImageList, (void**)&iml)) && iml) {
+        HICON h = nullptr;
+        iml->GetIcon(sfi.iIcon, ILD_TRANSPARENT, &h);
+        iml->Release();
+        if (h) return h;
+    }
+    SHFILEINFOW sfi2{};
+    if (SHGetFileInfoW(util::wide(probe).c_str(), FILE_ATTRIBUTE_NORMAL, &sfi2, sizeof(sfi2), SHGFI_ICON | SHGFI_LARGEICON | SHGFI_USEFILEATTRIBUTES) && sfi2.hIcon) return sfi2.hIcon;
+    return nullptr;
+}
+
+IconTex* file_icon(const std::string& filename) {
+    std::string ext = util::lower(util::path_ext(filename));
+    auto it = g_file_icons.find(ext);
+    if (it != g_file_icons.end()) return it->second.tex ? &it->second : nullptr;
+    IconTex out;
+    std::string probe = ext.empty() ? "file" : ("file." + ext);
+    HICON h = shell_icon_for(probe);
+    if (h) {
+        out.tex = Gdiplus::Bitmap::FromHICON(h);
+        DestroyIcon(h);
+        if (out.tex) { out.w = (int)out.tex->GetWidth(); out.h = (int)out.tex->GetHeight(); }
+    }
+    auto res = g_file_icons.emplace(ext, out);
     return res.first->second.tex ? &res.first->second : nullptr;
 }
 
@@ -662,6 +700,10 @@ void DrawIcon(GdiImage tex, GdiPoint pos, float size, GdiColor tint) {
 }
 void DrawIcon(const char* name, GdiPoint pos, float size, GdiColor tint) {
     IconTex* t = icon(name);
+    if (t) DrawIcon(t->tex, pos, size, tint);
+}
+void DrawFileIcon(const std::string& filename, GdiPoint pos, float size, GdiColor tint) {
+    IconTex* t = file_icon(filename);
     if (t) DrawIcon(t->tex, pos, size, tint);
 }
 

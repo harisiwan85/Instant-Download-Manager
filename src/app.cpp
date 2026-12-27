@@ -1280,7 +1280,7 @@ void App::draw_list(float x, float y, float w, float h) {
                     dl->AddRectFilled(ca, cb, bg, 4.0f);
                     text_center(dl, Theme::font_small, GdiPoint((ca.x + cb.x) * 0.5f, (ca.y + cb.y) * 0.5f), fg, label);
                 } else if (c == 0) {
-                    IconTex* tex = Theme::icon(Model::file_type_icon(d.file_name));
+                    IconTex* tex = Theme::file_icon(d.file_name);
                     if (tex) dl->AddImage(tex->tex, GdiPoint(ccx + 6, ry + 2), GdiPoint(ccx + 26, ry + 22));
                     text_clipped(dl, Theme::font_semibold, GdiPoint(ccx + 30, ry + 2), tcol, d.file_name, cw - 36);
                 } else if (c == 3) {
@@ -1442,7 +1442,7 @@ void App::draw_preview(float x, float y, float w, float h) {
         text_center(dl, Theme::font_ui, GdiPoint(x + w * 0.5f, y + h * 0.45f), Theme::C.text_muted, T("Select a download to preview"));
         return;
     }
-    IconTex* tex = Theme::icon(Model::file_type_icon(d->file_name));
+    IconTex* tex = Theme::file_icon(d->file_name);
     if (tex) dl->AddImage(tex->tex, GdiPoint(px, py), GdiPoint(px + 48, py + 48));
     else {
         IconTex* big = Theme::icon("ft-generic");
@@ -1730,7 +1730,7 @@ void App::draw_mini_mode() {
             if (!(d.is_active() || d.status == (int)DStatus::Queued)) continue;
             shown++;
             gdi::PushId((int)d.id);
-            IconTex* tex = Theme::icon(Model::file_type_icon(d.file_name));
+            IconTex* tex = Theme::file_icon(d.file_name);
             if (tex) { gdi::DrawImage(tex->tex, GdiPoint(16, 16)); gdi::SameRow(); }
             gdi::Label(Theme::Ellipsize(Theme::font_ui, d.file_name, 200).c_str());
             gdi::SameRow();

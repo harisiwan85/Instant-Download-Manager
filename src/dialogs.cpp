@@ -1672,7 +1672,7 @@ void App::draw_grabber() {
             gdi::PushId((int)i);
             Theme::Checkbox(T("##sel"), &l.selected);
             gdi::SameRow();
-            IconTex* tex = Theme::icon(Model::file_type_icon(l.name));
+            IconTex* tex = Theme::file_icon(l.name);
             if (tex) { gdi::DrawImage(tex->tex, GdiPoint(16, 16)); gdi::SameRow(); }
             gdi::ListItem(l.name.c_str(), false, GdiSelect_AllowDoubleClick);
             if (gdi::IsHovered()) gdi::SetTooltip("%s", l.url.c_str());
@@ -1835,7 +1835,7 @@ void App::draw_properties() {
     float ww = gdi::GetPanelWidth();
     GdiCanvas* dl = gdi::Canvas();
     GdiPoint wp = gdi::GetPanelPos();
-    IconTex* tex = Theme::icon(Model::file_type_icon(d->file_name));
+    IconTex* tex = Theme::file_icon(d->file_name);
     if (tex) dl->AddImage(tex->tex, GdiPoint(wp.x + 20, wp.y + 54), GdiPoint(wp.x + 52, wp.y + 86));
     dl->AddText(Theme::font_semibold, Theme::font_semibold->FontSize, GdiPoint(wp.x + 62, wp.y + 58), Theme::C.text, Theme::Ellipsize(Theme::font_semibold, d->file_name, ww - 90).c_str());
     dl->AddText(Theme::font_small, Theme::font_small->FontSize, GdiPoint(wp.x + 62, wp.y + 80), Theme::C.text_muted, Model::status_text(*d).c_str());
@@ -2628,8 +2628,8 @@ void App::draw_add_torrent() {
         gdi::SetPos(GdiPoint(44, status_y));
         Theme::TextColored(Theme::C.error, "%s", torrent_error.c_str());
     } else if (torrent_has_meta) {
-        std::string icon = torrent_meta.single_file ? Model::file_type_icon(torrent_meta.name) : "cat-folder";
-        Theme::DrawIcon(icon.c_str(), GdiPoint(wp.x + 20, wp.y + status_y + 1), 16.0f);
+        if (torrent_meta.single_file) Theme::DrawFileIcon(torrent_meta.name, GdiPoint(wp.x + 20, wp.y + status_y + 1), 16.0f);
+        else Theme::DrawIcon("cat-folder", GdiPoint(wp.x + 20, wp.y + status_y + 1), 16.0f);
         int shown = 0;
         for (auto& f : torrent_meta.files) if (!f.padding) shown++;
         std::string files_txt = std::to_string(shown) + " " + (shown == 1 ? T("file") : T("files"));
@@ -2750,8 +2750,7 @@ void App::draw_add_torrent() {
                     icon_x = base_x + 42;
                     Theme::DrawIcon(opened ? "cat-folder-open" : "cat-folder", GdiPoint(icon_x, rp.y + 5), 16.0f);
                 } else {
-                    std::string ic = Model::file_type_icon(n.name);
-                    Theme::DrawIcon(ic.c_str(), GdiPoint(icon_x, rp.y + 5), 16.0f);
+                    Theme::DrawFileIcon(n.name, GdiPoint(icon_x, rp.y + 5), 16.0f);
                 }
                 float name_x = icon_x + 22;
                 float name_max = (rp.x + row_w - 138) - name_x;

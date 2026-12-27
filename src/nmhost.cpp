@@ -137,6 +137,80 @@ static bool forward_to_app(const std::string& url, const std::string& filename) 
     return false;
 }
 
+static std::string trim_str(const std::string& s) {
+    size_t a = 0, b = s.size();
+    while (a < b && (s[a] == ' ' || s[a] == '\t' || s[a] == '\r' || s[a] == '\n')) a++;
+    while (b > a && (s[b - 1] == ' ' || s[b - 1] == '\t' || s[b - 1] == '\r' || s[b - 1] == '\n')) b--;
+    return s.substr(a, b - a);
+}
+
+static std::string lower_str(std::string s) {
+    for (char& c : s) if (c >= 'A' && c <= 'Z') c = (char)(c - 'A' + 'a');
+    return s;
+}
+
+static std::string file_types_csv() {
+    std::string data;
+    std::wstring path = app_data_dir() + L"\\settings.ini";
+    if (FILE* f = _wfopen(path.c_str(), L"rb")) {
+        char buf[4096];
+        size_t n;
+        while ((n = fread(buf, 1, sizeof(buf), f)) > 0) data.append(buf, n);
+        fclose(f);
+    }
+    std::vector<std::string> exts;
+    bool any = false;
+    size_t pos = 0;
+    while (pos < data.size()) {
+        size_t nl = data.find('\n', pos);
+        std::string line = data.substr(pos, nl == std::string::npos ? std::string::npos : nl - pos);
+        pos = nl == std::string::npos ? data.size() : nl + 1;
+        line = trim_str(line);
+        if (line.empty() || line[0] == '#' || line[0] == ';' || line[0] == '[') continue;
+        size_t eq = line.find('=');
+        if (eq == std::string::npos) continue;
+        std::string key = trim_str(line.substr(0, eq));
+        if (key.rfind("filetypes.", 0) != 0) continue;
+        any = true;
+        std::string val = line.substr(eq + 1);
+        size_t p = 0;
+        while (p <= val.size()) {
+            size_t c = val.find(',', p);
+            std::string e = lower_str(trim_str(val.substr(p, c == std::string::npos ? std::string::npos : c - p)));
+            if (!e.empty() && e[0] == '.') e = e.substr(1);
+            if (!e.empty()) exts.push_back(e);
+            if (c == std::string::npos) break;
+            p = c + 1;
+        }
+    }
+    if (!any) {
+        static const char* defs[] = {
+            "zip","rar","7z","tar","gz","bz2","xz","zst","cab","lz","lzma","tgz","tbz2","iso",
+            "pdf","doc","docx","xls","xlsx","ppt","pptx","txt","rtf","odt","ods","odp","csv","epub","mobi","md","json","xml",
+            "mp3","wav","flac","aac","ogg","wma","m4a","opus","mid","midi","aiff",
+            "exe","msi","apk","bat","com","dll","msix","appx","deb","rpm","dmg","pkg","jar",
+            "mp4","mkv","avi","mov","wmv","flv","webm","m4v","mpg","mpeg","3gp","ts","m2ts","vob",
+            "torrent"
+        };
+        for (auto* e : defs) exts.push_back(e);
+    }
+    std::string out;
+    for (auto& e : exts) {
+        bool dup = false;
+        for (size_t i = 0; i < out.size();) {
+            size_t c = out.find(',', i);
+            std::string cur = out.substr(i, c == std::string::npos ? std::string::npos : c - i);
+            if (cur == e) { dup = true; break; }
+            if (c == std::string::npos) break;
+            i = c + 1;
+        }
+        if (dup) continue;
+        if (!out.empty()) out += ",";
+        out += e;
+    }
+    return out;
+}
+
 static std::wstring manifest_path() {
     return app_data_dir() + L"\\nmhost\\" + kHostName + L".json";
 }
@@ -259,7 +333,7 @@ int wmain(int argc, wchar_t** argv) {
             continue;
         }
         if (action == "rules") {
-            write_msg("{\"ok\":true,\"types\":\"\"}");
+            write_msg("{\"ok\":true,\"types\":\"" + json_escape(file_types_csv()) + "\"}");
             continue;
         }
         write_msg("{\"ok\":false,\"error\":\"unknown action\"}");

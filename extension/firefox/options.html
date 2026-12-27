@@ -24,8 +24,9 @@
     <option value="Shift">Shift</option>
     <option value="Delete">Delete</option>
   </select>
-  <label for="excluded">File types the browser keeps (space separated, for example: exe msi pdf)</label>
+  <label for="excluded">File types the browser keeps even if enabled in the app (space separated, for example: exe msi pdf)</label>
   <input type="text" id="excluded" placeholder="exe msi">
+  <div class="muted">Only file types enabled in Instant Download Manager (Settings &gt; File Types) are captured from the browser.</div>
   <div class="row"><button id="save">Save</button><span id="saved" class="muted"></span></div>
   <div class="row"><button id="test">Test connection</button><span id="testResult" class="muted"></span></div>
   <script src="options.js"></script>

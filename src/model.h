@@ -250,6 +250,7 @@ std::vector<std::string> all_categories(const Settings& s);
 std::string category_dir(const Settings& s, const std::string& category);
 std::string category_for_ext(const Settings& s, const std::string& ext);
 std::string category_for_file(const Settings& s, const std::string& filename);
+bool file_type_allowed(const Settings& s, const std::string& ext);
 std::string file_type_icon(const std::string& filename);
 std::string category_icon(const std::string& category);
 std::string status_text(const Download& d);

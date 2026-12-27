@@ -113,6 +113,20 @@ std::string category_for_file(const Settings& s, const std::string& filename) {
     return category_for_ext(s, util::path_ext(filename));
 }
 
+bool file_type_allowed(const Settings& s, const std::string& ext) {
+    std::string e = util::lower(ext);
+    if (e.empty()) return false;
+    for (auto& cat : all_categories(s)) {
+        auto it = s.file_types.find(cat);
+        if (it != s.file_types.end()) {
+            for (auto& x : it->second) if (util::iequals(x, e)) return true;
+        } else {
+            for (auto& x : default_exts(cat)) if (util::iequals(x, e)) return true;
+        }
+    }
+    return false;
+}
+
 std::string file_type_icon(const std::string& filename) {
     std::string e = util::path_ext(filename);
     if (e == "zip" || e == "rar" || e == "7z" || e == "tar" || e == "gz" || e == "bz2" || e == "xz" || e == "zst" || e == "cab" || e == "tgz") return "ft-archive";

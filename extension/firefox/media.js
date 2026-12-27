@@ -257,7 +257,7 @@
       const send = (url, filename) => {
         if (!url) { label.textContent = 'No video found'; setTimeout(reset, 1500); return; }
         try {
-          chrome.runtime.sendMessage({ action: 'download', url, filename: filename || '', referrer: location.href }, (resp) => {
+          chrome.runtime.sendMessage({ action: 'download', url, filename: filename || '', referrer: location.href, fromMedia: true }, (resp) => {
             if (chrome.runtime.lastError) label.textContent = 'Refresh page';
             else if (!resp || !resp.ok) label.textContent = 'Failed';
             else label.textContent = 'Sent';

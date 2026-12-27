@@ -1634,6 +1634,10 @@ void App::draw_context_menu() {
 }
 
 void App::handle_incoming_url(const std::string& url, const std::string& name) {
+    std::string clean_name = name.substr(0, name.find_first_of("?#"));
+    std::string ext = util::path_ext(clean_name);
+    if (ext.empty()) ext = util::path_ext(util::url_filename(url));
+    if (!ext.empty() && !Model::file_type_allowed(settings, ext)) return;
     add_suggested_name = name;
     add_suggested_url = url;
     cmd_add_url(url);

@@ -84,6 +84,46 @@ function isExcluded(url, excluded) {
   return excluded.split(/[\s,]+/).map((x) => x.replace(/^\./, '').toLowerCase()).filter(Boolean).includes(ext);
 }
 
+function extFromName(name) {
+  if (!name) return '';
+  let base = String(name).split(/[\\/]/).pop() || '';
+  base = base.split(/[?#]/)[0];
+  const dot = base.lastIndexOf('.');
+  if (dot <= 0 || dot === base.length - 1) return '';
+  return base.slice(dot + 1).toLowerCase();
+}
+
+function extFromUrl(url) {
+  try {
+    const u = new URL(url);
+    if (!/^https?:$/i.test(u.protocol)) return '';
+    return extFromName(u.pathname);
+  } catch (e) { return ''; }
+}
+
+let rulesCache = { ts: 0, set: null };
+
+async function getAllowedTypes() {
+  const now = Date.now();
+  if (rulesCache.set && now - rulesCache.ts < 1000) return rulesCache.set;
+  const resp = await sendNative({ action: 'rules' });
+  if (!resp || !resp.ok) { rulesCache = { ts: 0, set: null }; return null; }
+  const set = new Set();
+  for (const t of String(resp.types || '').split(/[\s,]+/)) {
+    const e = t.replace(/^\./, '').toLowerCase().trim();
+    if (e) set.add(e);
+  }
+  rulesCache = { ts: now, set };
+  return set;
+}
+
+async function isTypeAllowed(ext) {
+  if (!ext) return false;
+  const allowed = await getAllowedTypes();
+  if (!allowed) return false;
+  return allowed.has(ext);
+}
+
 chrome.runtime.onInstalled.addListener(() => {
   chrome.contextMenus.removeAll(() => {
     chrome.contextMenus.create({
@@ -121,6 +161,8 @@ chrome.downloads.onCreated.addListener(async (item) => {
   if (!item.url || !/^https?:/i.test(item.url)) return;
   if (item.byExtensionId === chrome.runtime.id) return;
   if (isExcluded(item.url, s.excluded)) return;
+  const ext = extFromName(item.filename) || extFromUrl(item.url);
+  if (!(await isTypeAllowed(ext))) return;
   try { await chrome.downloads.cancel(item.id); } catch (e) {}
   const resp = await sendNative({ action: 'download', url: item.url, referrer: item.referrer || '', filename: item.filename || '' });
   if (resp && resp.ok) {
@@ -138,6 +180,13 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     sendNative({ action: 'ping' }).then(sendResponse);
     return true;
   }
+  if (msg && msg.action === 'rules') {
+    getAllowedTypes().then((set) => {
+      if (!set) { sendResponse({ ok: false }); return; }
+      sendResponse({ ok: true, types: Array.from(set).join(',') });
+    });
+    return true;
+  }
   if (msg && msg.action === 'download') {
     (async () => {
       let url = msg.url || '';
@@ -146,6 +195,10 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       if (!filename && isYouTubeMedia(url, msg.referrer || '')) {
         const yt = await askTabResolve(tabId);
         if (yt) { url = yt.url; filename = yt.filename || ''; }
+      }
+      if (msg.fromMedia) {
+        const ext = extFromName(filename) || extFromUrl(url);
+        if (ext && !(await isTypeAllowed(ext))) { sendResponse({ ok: false, error: 'File type not enabled' }); return; }
       }
       const resp = await sendNative({ action: 'download', url, referrer: msg.referrer || '', filename });
       sendResponse(resp);

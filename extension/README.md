@@ -31,11 +31,12 @@ Instant Download Manager:
 
 ## What it does
 
+- Only file types enabled in Instant Download Manager (**Options → File types**) are handled.
+  Anything else (for example a `.png` image) is left to the browser and never opens the app.
 - Download links are intercepted before the browser starts downloading them (a content
-  script cancels clicks on links to downloadable files and on `download` links), so the
-  browser's own download manager never shows them. Downloads that still reach
-  `chrome.downloads.onCreated` (for example `Content-Disposition` responses) are cancelled
-  immediately and handed over as well.
+  script cancels clicks on links to downloadable files), so the browser's own download
+  manager never shows them. Downloads that still reach `chrome.downloads.onCreated` (for
+  example `Content-Disposition` responses) are cancelled immediately and handed over as well.
 - Instant Download Manager shows only its Add URL dialog on top of other windows (the main
   window stays hidden in the tray), with the address filled in; the progress window and the
   Download complete window appear on their own without opening the main window.

@@ -90,7 +90,7 @@ void load_settings(Settings& s) {
     }
     s.language = sval(m, "general.language", s.language);
 
-    s.default_dir = sval(m, "downloads.default_dir", s.default_dir);
+    s.default_dir = util::normalize_path(sval(m, "downloads.default_dir", s.default_dir));
     s.max_concurrent = ival(m, "downloads.max_concurrent", s.max_concurrent);
     s.connections = ival(m, "downloads.connections", s.connections);
     s.start_automatically = bval(m, "downloads.start_automatically", s.start_automatically);
@@ -137,7 +137,7 @@ void load_settings(Settings& s) {
     for (auto& kv : m) {
         if (util::starts_with(kv.first, "category.") && util::ends_with(kv.first, ".dir")) {
             std::string cat = kv.first.substr(9, kv.first.size() - 9 - 4);
-            s.category_dirs[cat] = kv.second;
+            s.category_dirs[cat] = util::normalize_path(kv.second);
         } else if (util::starts_with(kv.first, "filetypes.")) {
             std::string cat = kv.first.substr(10);
             std::vector<std::string> exts;
@@ -163,7 +163,7 @@ void load_settings(Settings& s) {
     s.sched_retries = bval(m, "sched.retries", s.sched_retries);
     s.sched_retry_count = ival(m, "sched.retry_count", s.sched_retry_count);
     s.sched_open_file = bval(m, "sched.open_file", s.sched_open_file);
-    s.sched_open_path = sval(m, "sched.open_path", s.sched_open_path);
+    s.sched_open_path = util::normalize_path(sval(m, "sched.open_path", s.sched_open_path));
     s.sched_exit_when_done = bval(m, "sched.exit_when_done", s.sched_exit_when_done);
     s.sched_shutdown = bval(m, "sched.shutdown", s.sched_shutdown);
     s.sched_start_on_app = bval(m, "sched.start_on_app", s.sched_start_on_app);
@@ -357,7 +357,7 @@ std::vector<Download> parse_downloads(const std::string& data) {
         d.url = f[1];
         d.final_url = f[2];
         d.file_name = f[3];
-        d.save_dir = f[4];
+        d.save_dir = util::normalize_path(f[4]);
         d.category = f[5];
         d.queue = f[6];
         d.description = f[7];
@@ -374,7 +374,7 @@ std::vector<Download> parse_downloads(const std::string& data) {
         d.active_ms = strtoull(f[18].c_str(), nullptr, 10);
         d.is_torrent = f[19] == "1";
         d.downloaded_snapshot = f.size() > 20 ? strtoull(f[20].c_str(), nullptr, 10) : 0;
-        d.torrent_file = f.size() > 21 ? f[21] : "";
+        d.torrent_file = f.size() > 21 ? util::normalize_path(f[21]) : "";
         d.torrent_name = f.size() > 22 ? f[22] : "";
         d.torrent_uploaded = f.size() > 23 ? strtoull(f[23].c_str(), nullptr, 10) : 0;
         d.torrent_ratio = f.size() > 24 ? atof(f[24].c_str()) : 0;

@@ -53,6 +53,7 @@ bool move_replace(const std::string& from, const std::string& to);
 bool copy_file(const std::string& from, const std::string& to);
 std::string unique_path(const std::string& dir, const std::string& name);
 std::string path_join(const std::string& a, const std::string& b);
+std::string normalize_path(const std::string& p);
 std::string path_dirname(const std::string& p);
 std::string path_basename(const std::string& p);
 std::string path_ext(const std::string& p);

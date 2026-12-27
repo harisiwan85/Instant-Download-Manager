@@ -382,6 +382,25 @@ bool move_replace(const std::string& from, const std::string& to) {
 bool copy_file(const std::string& from, const std::string& to) {
     return CopyFileW(wide(from).c_str(), wide(to).c_str(), FALSE) != 0;
 }
+std::string normalize_path(const std::string& p) {
+    std::string s = trim(p);
+    if (s.empty()) return s;
+    std::string out;
+    bool unc = s.size() >= 2 && (s[0] == '\\' || s[0] == '/') && (s[1] == '\\' || s[1] == '/');
+    size_t i = 0;
+    bool prev_sep = false;
+    if (unc) { out = "\\\\"; i = 2; prev_sep = true; }
+    for (; i < s.size(); i++) {
+        char c = s[i];
+        if (c == '\\' || c == '/') {
+            if (!prev_sep) { out += '\\'; prev_sep = true; }
+        } else {
+            out += c;
+            prev_sep = false;
+        }
+    }
+    return out;
+}
 std::string path_join(const std::string& a, const std::string& b) {
     if (a.empty()) return b;
     if (b.empty()) return a;
@@ -456,19 +475,21 @@ bool open_with(const std::string& path) {
     return (INT_PTR)ShellExecuteW(nullptr, L"openas", wide(path).c_str(), nullptr, nullptr, SW_SHOWNORMAL) > 32;
 }
 bool open_folder(const std::string& path) {
-    std::string dir = dir_exists(path) ? path : path_dirname(path);
+    std::string p = normalize_path(path);
+    std::string dir = dir_exists(p) ? p : path_dirname(p);
     return (INT_PTR)ShellExecuteW(nullptr, L"explore", wide(dir).c_str(), nullptr, nullptr, SW_SHOWNORMAL) > 32;
 }
 bool reveal_in_explorer(const std::string& path) {
-    if (dir_exists(path)) return open_folder(path);
-    if (!file_exists(path)) return open_folder(path);
-    PIDLIST_ABSOLUTE pidl = ILCreateFromPathW(wide(path).c_str());
+    std::string p = normalize_path(path);
+    if (dir_exists(p)) return open_folder(p);
+    if (!file_exists(p)) return open_folder(p);
+    PIDLIST_ABSOLUTE pidl = ILCreateFromPathW(wide(p).c_str());
     if (pidl) {
         HRESULT hr = SHOpenFolderAndSelectItems(pidl, 0, nullptr, 0);
         ILFree(pidl);
         if (SUCCEEDED(hr)) return true;
     }
-    std::wstring args = L"/select,\"" + wide(path) + L"\"";
+    std::wstring args = L"/select,\"" + wide(p) + L"\"";
     return (INT_PTR)ShellExecuteW(nullptr, L"open", L"explorer.exe", args.c_str(), nullptr, SW_SHOWNORMAL) > 32;
 }
 bool delete_to_recycle_bin(const std::string& path) {

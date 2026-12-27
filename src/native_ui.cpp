@@ -1238,11 +1238,11 @@ static void opt_read(OptState* st) {
             }
             break;
         case 2:
-            s.default_dir = get_text(GetDlgItem(st->page, 200));
+            s.default_dir = util::normalize_path(get_text(GetDlgItem(st->page, 200)));
             for (size_t i = 0; i < st->cats.size(); i++) {
                 h = GetDlgItem(st->page, 201 + (int)i);
                 if (!h) continue;
-                std::string d = util::trim(get_text(h));
+                std::string d = util::normalize_path(get_text(h));
                 if (d.empty()) s.category_dirs.erase(st->cats[i]);
                 else s.category_dirs[st->cats[i]] = d;
             }

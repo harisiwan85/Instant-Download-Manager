@@ -102,7 +102,7 @@
   function diag(info) {
     try {
       const data = Object.assign({ ts: new Date().toISOString(), version: chrome.runtime.getManifest().version, page: location.href.slice(0, 120) }, info);
-      chrome.runtime.sendMessage({ action: 'diag', data }, () => { void chrome.runtime.lastError; });
+      chrome.runtime.sendMessage({ action: 'diag', data }, () => { try { void chrome.runtime.lastError; } catch (e) {} });
     } catch (e) {}
   }
 
@@ -258,7 +258,9 @@
         if (!url) { label.textContent = 'No video found'; setTimeout(reset, 1500); return; }
         try {
           chrome.runtime.sendMessage({ action: 'download', url, filename: filename || '', referrer: location.href, fromMedia: true }, (resp) => {
-            if (chrome.runtime.lastError) label.textContent = 'Refresh page';
+            let err = false;
+            try { err = !!chrome.runtime.lastError; } catch (e) { err = true; }
+            if (err) label.textContent = 'Refresh page';
             else if (!resp || !resp.ok) label.textContent = 'Failed';
             else label.textContent = 'Sent';
             setTimeout(reset, 1500);

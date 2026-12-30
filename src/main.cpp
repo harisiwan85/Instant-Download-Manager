@@ -1727,14 +1727,22 @@ int WINAPI wWinMain(HINSTANCE hInst, HINSTANCE, PWSTR lpCmdLine, int nCmdShow) {
             g_uitest.pump_key(gdi::Input());
             if (g_uitest.mouse_valid) gdi::Input().AddMousePosEvent(g_uitest.mouse_x, g_uitest.mouse_y);
         }
-        render_main_frame();
+        bool visible = IsWindowVisible(hwnd) != 0;
+        bool active = app.is_animating();
+        bool input = gdi::NeedsPresent(g_main_win);
+        double now = (double)GetTickCount64() / 1000.0;
+        static double last_present = 0;
+        if (visible && (active || input)) last_present = now;
+        bool present = visible && (active || input || (now - last_present) < 0.5);
+        gdi::SetPresent(g_main_win, present);
+        if (present) render_main_frame();
+        else app.logic_tick();
         native_ui::render_child_windows(app);
         if (g_uitest.active) g_uitest.tick(app);
         if (g_closetest.active) g_closetest.tick(app, hwnd);
         if (g_torrenttest.active) g_torrenttest.tick(app);
         if (g_functest.active) g_functest.tick(app);
-        bool visible = IsWindowVisible(hwnd) != 0;
-        Sleep(visible ? 8 : 30);
+        Sleep(present ? 16 : 50);
     }
 
     if (g_uitest.log) { fclose(g_uitest.log); g_uitest.log = nullptr; }

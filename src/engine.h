@@ -75,6 +75,7 @@ public:
     void resolve_duplicate(uint64_t id, int choice);
     double total_speed();
     int active_count();
+    bool busy();
     uint64_t next_id();
     bool take_limit_hit();
 

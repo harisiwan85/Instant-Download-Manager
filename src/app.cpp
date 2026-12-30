@@ -522,6 +522,13 @@ void App::tick_scheduler() {
     }
 }
 
+bool App::is_animating() {
+    if (!toasts.empty()) return true;
+    if (grab_fetching) return true;
+    if (torrent_lookup_running) return true;
+    return engine.busy();
+}
+
 void App::tick_toasts() {
     double now = now_sec();
     toasts.erase(std::remove_if(toasts.begin(), toasts.end(), [&](const Toast& t) { return t.until < now; }), toasts.end());
@@ -529,8 +536,7 @@ void App::tick_toasts() {
 
 // ---------------- frame ----------------
 
-void App::frame() {
-    GdiInputState& io = gdi::Input();
+void App::logic_tick() {
     double now = now_sec();
     double dt = last_frame_time > 0 ? now - last_frame_time : 0.016;
     if (dt > 0.2) dt = 0.2;
@@ -570,6 +576,11 @@ void App::frame() {
 
     handle_shortcuts();
     torrent_poll_lookup();
+}
+
+void App::frame() {
+    GdiInputState& io = gdi::Input();
+    logic_tick();
 
     GdiViewport* vp = gdi::MainViewport();
     gdi::SetPanelPos(vp->Pos);

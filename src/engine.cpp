@@ -646,6 +646,15 @@ void Engine::resolve_duplicate(uint64_t id, int choice) {
     dup_cv_.notify_all();
 }
 
+bool Engine::busy() {
+    std::lock_guard<std::mutex> lk(mu_);
+    if (!events_.empty()) return true;
+    for (auto& p : items_) {
+        if (p->is_active() || p->status == (int)DStatus::Queued) return true;
+    }
+    return false;
+}
+
 double Engine::total_speed() { return total_speed_.load(); }
 int Engine::active_count() { return active_count_.load(); }
 bool Engine::take_limit_hit() { return limit_hit_.exchange(false); }

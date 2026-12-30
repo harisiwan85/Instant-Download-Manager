@@ -33,7 +33,7 @@ function refreshRules() {
   } catch (e) { allowed = null; }
 }
 refreshRules();
-setInterval(refreshRules, 30000);
+setInterval(() => { if (document.visibilityState !== 'hidden') refreshRules(); }, 30000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshRules(); }, true);
 
 document.addEventListener('keydown', (e) => { if (e.key === 'Delete') deleteHeld = true; }, true);

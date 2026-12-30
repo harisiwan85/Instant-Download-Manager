@@ -353,6 +353,8 @@ struct App {
     void tick_clipboard();
     void tick_events();
     void tick_toasts();
+    bool is_animating();
+    void logic_tick();
     void update_dark_theme();
     void open_progress_for(uint64_t id);
     void close_progress(uint64_t id);

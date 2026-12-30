@@ -155,6 +155,7 @@ struct GdiWindow {
     std::function<void()> close_cb;
     void* user = nullptr;
     bool tracking_mouse = false;
+    bool present = true;
     float dpi = 1.0f;
 };
 
@@ -250,10 +251,15 @@ static void (*g_frame_cb)() = nullptr;
 static bool g_in_frame_cb = false;
 
 void SetFrameCallback(void (*fn)()) { g_frame_cb = fn; }
+void SetPresent(GdiWindow* w, bool on) { if (w) w->present = on; }
+bool NeedsPresent(GdiWindow* w) { return w && w->ctx && !w->ctx->events.empty(); }
+
+static bool g_force_present = false;
 
 static void render_now() {
     if (!g_frame_cb || g_in_frame_cb) return;
     g_in_frame_cb = true;
+    g_force_present = true;
     g_frame_cb();
     g_in_frame_cb = false;
 }
@@ -402,6 +408,13 @@ void EndWindowFrame(GdiWindow* w) {
     if (!w || !w->ctx || !w->g) return;
     Ctx* c = w->ctx;
     EndFrame();
+    bool present = w->present || g_force_present;
+    g_force_present = false;
+    if (!present) {
+        c->cmds.clear();
+        c->deferred.clear();
+        return;
+    }
     replay_cmds(c, *w->g, c->cmds);
     replay_cmds(c, *w->g, c->deferred);
     {

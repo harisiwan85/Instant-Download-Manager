@@ -192,7 +192,7 @@ let rulesCache = { ts: 0, set: null };
 
 async function getAllowedTypes() {
   const now = Date.now();
-  if (rulesCache.set && now - rulesCache.ts < 1000) return rulesCache.set;
+  if (rulesCache.set && now - rulesCache.ts < 5000) return rulesCache.set;
   const resp = await sendNative({ action: 'rules' });
   if (!resp || !resp.ok) { rulesCache = { ts: 0, set: null }; return null; }
   const set = new Set();
